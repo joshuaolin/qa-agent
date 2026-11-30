@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
+<link rel="stylesheet" href="/office.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><i class="brand-mark"></i><h1>QA Office</h1></div>
+  <span class="clock" id="clock"></span>
+  <button class="toggle" id="names" type="button">names: auto</button>
+  <button class="toggle" id="view" type="button">view: fit</button>
+  <span class="link" id="link">connecting…</span>
+</header>
+<section class="hud" id="hud"></section>
+<main class="floor" id="floor">
+  <canvas id="office"></canvas>
+  <div class="tip" id="tip" hidden></div>
+</main>
+<footer class="legend">
+  <span><i class="dot pass"></i>pass</span>
+  <span><i class="dot fail"></i>fail</span>
+  <span><i class="dot run"></i>running</span>
+  <span><i class="dot stale"></i>never finished</span>
+  <span class="hint">hover a desk for details · click a room or card to zoom · Esc to go back</span>
+</footer>
+<script src="/office.js"></script>
+</body>
+</html>

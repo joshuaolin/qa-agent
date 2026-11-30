@@ -11,3 +11,5 @@ test-results/
 blob-report/
 reports/
 .claude/settings.local.json
+qa-office/demo-data/
+qa-office/logs/

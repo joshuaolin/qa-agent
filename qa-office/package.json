@@ -1,0 +1,18 @@
+{
+  "name": "qa-office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pixel office that shows scheduled test runs and agent roles as workers at desks",
+  "main": "server.js",
+  "scripts": {
+    "demo": "node utilities/make-demo.js",
+    "start": "node server.js",
+    "check": "node utilities/check.js",
+    "autostart:install": "powershell -NoProfile -ExecutionPolicy Bypass -File utilities/install-autostart.ps1",
+    "autostart:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File utilities/install-autostart.ps1 -Remove",
+    "autostart:now": "powershell -NoProfile -ExecutionPolicy Bypass -File utilities/autostart.ps1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
