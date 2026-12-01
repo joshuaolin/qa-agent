@@ -24,7 +24,7 @@ right answers.
 4. **A failing check first, then the fix.** Before you change anything,
    have a check that fails because of the bug: the failing spec run with
    one site and `--no-deps`, a probe script, a command and its output. Run
-   it yourself, safely (see coding-partner's safety.md, and qa-agent's
+   it yourself, safely (see developer's safety.md, and qa-agent's
    run-safely.md in repos that have it). Then fix, and run **the same
    check** again: that it now passes is the proof, and it goes in the
    report. If it doesn't reproduce, say so. That is a finding. Example:

@@ -470,6 +470,307 @@ class ChatHistoryMenu {
   }
 }
 
+class ChatVoice {
+  static LANGS = { FIL: 'fil-PH', EN: 'en-PH' };
+  static MAX_SPOKEN = 700;
+  static SILENCE_MS = 3000;
+  static MAX_LISTEN_MS = 90000;
+  static STORE = 'qa-office-voice';
+
+  constructor({ mic, speaker, lang, input, picker = null, meter = null, leader = null }, onFinal, status) {
+    this.el = { mic, speaker, lang, input, picker };
+    this.meter = meter;
+    this.leader = leader;
+    this.onFinal = onFinal;
+    this.status = status;
+    this.Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    this.listening = null;
+    const stored = ChatVoice.load();
+    const saved = stored && typeof stored === 'object' ? stored : {};
+    this.speakOn = saved.speakOn === true;
+    this.lang = ChatVoice.LANGS[saved.lang] ? saved.lang : 'FIL';
+    this.voiceName = typeof saved.voiceName === 'string' ? saved.voiceName : '';
+  }
+
+  static shortName(voice) {
+    return voice ? voice.name.replace(/^Microsoft\s+/, '').replace(/\s+Online.*$/, '').replace(/\s+-.*$/, '') : 'auto';
+  }
+
+  candidates() {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    const rank = (v) => (/natural|online/i.test(v.name) ? 10 : 0) + (/-ph$/i.test(v.lang) ? 4 : 0) + (/^fil/i.test(v.lang) ? 3 : 0) + (/^en-(us|gb|au)/i.test(v.lang) ? 1 : 0);
+    const seen = new Set();
+    return voices
+      .filter((v) => /^(en|fil|tl)/i.test(v.lang))
+      .sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name))
+      .filter((v) => !seen.has(v.name) && seen.add(v.name))
+      .slice(0, 12);
+  }
+
+  nextVoice() {
+    const list = this.candidates();
+    if (!list.length) {
+      this.status('no Windows voices found for English or Filipino');
+      return;
+    }
+    const at = list.findIndex((v) => v.name === this.voiceName);
+    const index = at + 1;
+    const next = index < list.length ? list[index] : null;
+    this.voiceName = next ? next.name : '';
+    this.save();
+    this.paint();
+    const chosen = this.voice();
+    const natural = list.filter((v) => /natural|online/i.test(v.name)).length;
+    this.status(next ? `voice ${index + 1} of ${list.length}: ${next.name}` : `voice: auto (${natural ? 'best natural voice' : 'no natural voices here; open the dashboard in Edge for them'})`);
+    this.say(`Hi, this is ${ChatVoice.shortName(chosen)}. Kamusta?`);
+  }
+
+  static load() {
+    try {
+      return JSON.parse(localStorage.getItem(ChatVoice.STORE) || '{}');
+    } catch (error) {
+      return {};
+    }
+  }
+
+  save() {
+    try {
+      localStorage.setItem(ChatVoice.STORE, JSON.stringify({ speakOn: this.speakOn, lang: this.lang, voiceName: this.voiceName }));
+    } catch (error) {
+      return;
+    }
+  }
+
+  static spoken(markdown) {
+    let text = String(markdown || '');
+    let codeSaid = false;
+    let tableSaid = false;
+    text = text.replace(/```[\s\S]*?```/g, () => {
+      const note = codeSaid ? ' ' : ' The command is in the chat. ';
+      codeSaid = true;
+      return note;
+    });
+    text = text.split('\n').map((line) => {
+      if (/^\s*\|/.test(line)) {
+        const note = tableSaid ? '' : 'There is a table in the chat.';
+        tableSaid = true;
+        return note;
+      }
+      return line;
+    }).join('\n');
+    text = text
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/https?:\/\/\S+/g, 'the link')
+      .replace(/`([^`]+)`/g, (match, inner) => (/[\\/]|\.\w{2,4}\b/.test(inner) || inner.length > 30 ? 'the file' : inner))
+      .replace(/[A-Za-z]:\\[^\s,)]+/g, 'the file')
+      .replace(/^\s{0,3}#{1,6}\s*/gm, '')
+      .replace(/^\s*[-*+]\s+/gm, '')
+      .replace(/^\s*\d+\.\s+/gm, '')
+      .replace(/^\s*>\s?/gm, '')
+      .replace(/[*_~]/g, '')
+      .replace(/\s*[←-⇿⟵-⟿]\s*/gu, ', ')
+      .replace(/[\p{Extended_Pictographic}\p{So}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => (/[.!?:,]$/.test(line) ? line : `${line}.`))
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([,.!?])/g, '$1')
+      .replace(/,\s*\./g, '.')
+      .trim();
+    if (text.length <= ChatVoice.MAX_SPOKEN) {
+      return text;
+    }
+    const cut = text.slice(0, ChatVoice.MAX_SPOKEN);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+    return `${end > 200 ? cut.slice(0, end + 1) : cut} The rest is in the chat.`;
+  }
+
+  voice() {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    const picked = this.voiceName && voices.find((v) => v.name === this.voiceName);
+    if (picked) {
+      return picked;
+    }
+    const wanted = ChatVoice.LANGS[this.lang].toLowerCase();
+    const score = (v) => (/natural|online/i.test(v.name) ? 10 : 0) + (v.lang.toLowerCase() === wanted ? 4 : 0) + (/-ph$/i.test(v.lang) ? 2 : 0) + (/^en/i.test(v.lang) ? 0.5 : 0);
+    return voices.slice().sort((a, b) => score(b) - score(a))[0] || null;
+  }
+
+  speak(markdown) {
+    if (!this.speakOn || (this.leader && !this.leader.leading)) {
+      return;
+    }
+    this.say(ChatVoice.spoken(markdown));
+  }
+
+  say(text) {
+    const synth = window.speechSynthesis;
+    if (!synth || !text) {
+      return;
+    }
+    const line = new SpeechSynthesisUtterance(text);
+    const voice = this.voice();
+    if (voice) {
+      line.voice = voice;
+      line.lang = voice.lang;
+    }
+    line.rate = 1.05;
+    line.onstart = () => this.status(`speaking${voice ? ` (${voice.name.replace(/^Microsoft\s+/, '').replace(/\s+-.*$/, '')})` : ''}…`);
+    line.onerror = (event) => {
+      if (event.error !== 'interrupted' && event.error !== 'canceled') {
+        this.status(`voice: ${event.error}${voice ? '' : ' (no Windows voice found)'}`);
+      }
+    };
+    const go = () => {
+      synth.resume();
+      synth.speak(line);
+    };
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      setTimeout(go, 150);
+    } else {
+      go();
+    }
+  }
+
+  silence() {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  listen(onEnd = () => {}) {
+    if (this.listening) {
+      this.listening.stop();
+      return;
+    }
+    this.silence();
+    const recognition = new this.Recognition();
+    recognition.lang = ChatVoice.LANGS[this.lang];
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    const before = this.el.input.value.trim();
+    let heard = '';
+    let quiet = null;
+    const cap = setTimeout(() => recognition.stop(), ChatVoice.MAX_LISTEN_MS);
+    const waitForSilence = () => {
+      clearTimeout(quiet);
+      quiet = setTimeout(() => recognition.stop(), ChatVoice.SILENCE_MS);
+    };
+    recognition.onresult = (event) => {
+      heard = [...event.results].map((result) => result[0].transcript).join(' ').replace(/\s+/g, ' ').trim();
+      this.el.input.value = [before, heard].filter(Boolean).join(' ');
+      this.status(`listening (${this.lang})… sends ${ChatVoice.SILENCE_MS / 1000} s after you stop, or tap talk`);
+      waitForSilence();
+    };
+    recognition.onerror = (event) => {
+      heard = '';
+      const reasons = { 'not-allowed': 'allow the microphone for this page (lock icon in the address bar)', 'no-speech': 'did not hear anything, tap talk and try again', network: 'speech service unreachable (needs internet)' };
+      this.status(`talk: ${reasons[event.error] || event.error}`);
+    };
+    const metering = this.meterOn();
+    recognition.onend = () => {
+      clearTimeout(quiet);
+      clearTimeout(cap);
+      metering.then((close) => close());
+      this.listening = null;
+      this.paint();
+      if (recognition.restartIn) {
+        this.status(`switched to ${recognition.restartIn}, listening again…`);
+        this.listen(onEnd);
+        return;
+      }
+      if (heard) {
+        this.status('sending what you said…');
+        this.onFinal();
+      }
+      onEnd();
+    };
+    this.listening = recognition;
+    this.paint();
+    this.status(`listening in ${this.lang === 'FIL' ? 'Filipino / Taglish' : 'English'}… tap talk again to stop`);
+    recognition.start();
+  }
+
+  async meterOn() {
+    if (!this.meter || !navigator.mediaDevices) {
+      return () => {};
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new AudioContext();
+      this.meter.attach('talk', stream, ctx);
+      return () => {
+        this.meter.detach('talk');
+        stream.getTracks().forEach((track) => track.stop());
+        ctx.close();
+      };
+    } catch (error) {
+      return () => {};
+    }
+  }
+
+  switchLanguage() {
+    this.lang = this.lang === 'FIL' ? 'EN' : 'FIL';
+    this.save();
+    this.paint();
+    const name = this.lang === 'FIL' ? 'Filipino / Taglish (fil-PH)' : 'English (en-PH)';
+    const live = this.listening;
+    if (!live) {
+      this.status(`talk now listens in ${name}`);
+      return;
+    }
+    live.restartIn = name;
+    live.stop();
+  }
+
+  paint() {
+    this.el.mic.classList.toggle('on', Boolean(this.listening));
+    this.el.mic.textContent = this.listening ? 'listening…' : 'talk';
+    this.el.lang.textContent = this.lang;
+    this.el.speaker.textContent = this.speakOn ? 'read aloud: on' : 'read aloud: off';
+    this.el.speaker.classList.toggle('voice-on', this.speakOn);
+    if (this.el.picker) {
+      const picked = this.voiceName && window.speechSynthesis ? window.speechSynthesis.getVoices().find((v) => v.name === this.voiceName) : null;
+      this.el.picker.textContent = `voice: ${picked ? ChatVoice.shortName(picked) : 'auto'}`;
+      this.el.picker.title = picked ? `${picked.name} (${picked.lang}) · click for the next voice` : 'Best voice for FIL/EN · click to pick one';
+    }
+  }
+
+  start() {
+    if (!this.Recognition) {
+      this.el.mic.hidden = true;
+      this.el.lang.hidden = true;
+    }
+    if (!window.speechSynthesis) {
+      this.el.speaker.hidden = true;
+    }
+    this.el.mic.addEventListener('click', () => this.listen());
+    this.el.lang.addEventListener('click', () => this.switchLanguage());
+    this.el.speaker.addEventListener('click', () => {
+      this.speakOn = !this.speakOn;
+      if (this.speakOn) {
+        this.say('Voice is on.');
+      } else {
+        this.silence();
+      }
+      this.save();
+      this.paint();
+    });
+    if (this.el.picker) {
+      this.el.picker.hidden = !window.speechSynthesis;
+      this.el.picker.addEventListener('click', () => this.nextVoice());
+    }
+    if (window.speechSynthesis) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener('voiceschanged', () => this.paint());
+    }
+    this.paint();
+  }
+}
+
 class ChatPanel {
   constructor(elements) {
     this.el = elements;
@@ -486,6 +787,17 @@ class ChatPanel {
     this.pendingPaint = false;
     this.composer = new ChatComposer({ form: elements.form, input: elements.input, tray: elements.tray, panel: elements.panel }, () => this.submit());
     this.spinner = new ChatSpinner(elements.spinner);
+    const meter = typeof MicMeter === 'function' ? new MicMeter(elements.meter) : null;
+    const leader = typeof TabLeader === 'function' ? new TabLeader() : null;
+    this.voice = new ChatVoice({ mic: elements.mic, speaker: elements.speaker, lang: elements.lang, input: elements.input, picker: elements.picker, meter, leader }, () => this.submit(), (text) => this.status(text));
+    this.wake = typeof WakeWord === 'function' && this.voice.Recognition ? new WakeWord({ button: elements.wake, meter, leader, isBusy: () => Boolean(this.voice.listening), status: (text) => this.status(text), onWake: (resume) => {
+      if (this.voice.listening) {
+        resume();
+        return;
+      }
+      this.setOpen(true);
+      this.voice.listen(resume);
+    } }) : null;
     this.asks = new ChatAsks(elements.asks, this.api);
     this.historyMenu = new ChatHistoryMenu({ button: elements.history, menu: elements.menu }, this.api, (id) => this.openSession(id));
   }
@@ -711,6 +1023,9 @@ class ChatPanel {
       if (!event.stopped) {
         const preview = this.reply && this.reply.text ? this.reply.text.replace(/\s+/g, ' ').slice(0, 120) : '';
         this.alert('done', event.error ? 'Claude hit an error' : 'Claude is done', preview);
+        if (!event.error && this.reply) {
+          this.voice.speak(this.reply.text);
+        }
       }
       this.closeReply(meta, Boolean(event.error));
       this.asks.clear();
@@ -728,6 +1043,9 @@ class ChatPanel {
     try {
       this.userName = info.userName || 'YOU';
       this.mode = info.permissionMode || 'manual';
+      if (this.wake) {
+        this.wake.configure(info.wakePhrase);
+      }
       const badge = document.querySelector('.chat-title .badge');
       if (badge) {
         badge.textContent = `${this.mode} mode`;
@@ -776,6 +1094,7 @@ class ChatPanel {
   }
 
   async submit() {
+    this.voice.silence();
     const message = this.composer.take();
     if (!message.text && !message.images.length) {
       return;
@@ -820,6 +1139,12 @@ class ChatPanel {
   start() {
     this.renderAll();
     this.composer.start();
+    this.voice.start();
+    if (this.wake) {
+      this.wake.arm();
+    } else {
+      this.el.wake.hidden = true;
+    }
     this.historyMenu.start(() => this.sessionId);
     this.el.toggle.addEventListener('click', () => this.setOpen(this.el.panel.hidden));
     this.el.close.addEventListener('click', () => this.setOpen(false));
@@ -869,5 +1194,11 @@ new ChatPanel({
   menu: document.getElementById('chat-menu'),
   close: document.getElementById('chat-close'),
   status: document.getElementById('chat-status'),
+  mic: document.getElementById('chat-mic'),
+  wake: document.getElementById('chat-wake'),
+  meter: document.getElementById('chat-meter'),
+  picker: document.getElementById('chat-voice-pick'),
+  speaker: document.getElementById('chat-voice'),
+  lang: document.getElementById('chat-lang'),
   token: document.querySelector('meta[name="office-token"]').content
 }).start();

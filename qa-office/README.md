@@ -139,11 +139,39 @@ switch to it on purpose, in a repo you trust.
     Host, so DNS-rebinding pages get 403.
   - Every `/chat` call also needs the random token that the server puts in
     the page at start, and a request with any other Origin is refused, so
-    another website can't send prompts. After a server restart the page fetches the new token by
-    itself.
+    another website can't send prompts. After a server restart the page
+    fetches the new token by itself.
   - A session id is used only if it is a UUID, so a browser can't pass
     extra CLI flags.
   - One chat process at a time. A stopped or crashed server kills it.
+
+### Talk to it
+
+- **talk:** tap it and speak; the message sends 3 s after you stop talking,
+  or tap again to send sooner. The browser asks for the microphone once.
+- **FIL / EN:** the language the speech typing listens for (`fil-PH` or
+  `en-PH`); switching mid-sentence restarts listening and keeps your words.
+- **read aloud:** reads each finished reply aloud. It skips code blocks,
+  tables, links, file paths and emoji, and stops when you talk or send.
+- **voice:** cycles through the installed voices and plays a sample. Edge
+  adds natural "Online" voices; Windows alone has only the desktop ones.
+- **wake:** keeps the microphone open for the wake phrase
+  (`chat.wakePhrase`, default "hey claude"). Say it, wait for the chime, then
+  speak. The wake phrase is recognised **offline** by a small speech model,
+  so nothing before it leaves your PC. Install the engine and model once
+  (about 47 MB, not in git; the installer checks each file's sha256):
+
+  ```bash
+  cd qa-office
+  npm run wake:install
+  ```
+
+- A meter under the status line shows the microphone level and which device
+  is in use, and the status line shows what the wake model heard, so a quiet
+  or wrong mic is easy to spot.
+- Only one dashboard tab listens and speaks: the one you focused last.
+- Speech typing (talk, and after the chime) and the natural voices use the
+  browser's online speech service (Microsoft's in Edge, Google's in Chrome).
 
 ## View and zoom
 

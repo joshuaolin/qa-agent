@@ -86,7 +86,7 @@ const OUTFITS = {
   headphones: { look: { shirt: '#7c5cc4' }, hat: 'headphones', tag: '#ff7ab6' },
   beret: { look: { shirt: '#2b2233' }, hat: 'beret', tag: '#b46be0' },
   chief: { look: { shirt: '#2b3550', pants: '#22283a', glasses: false }, hat: 'tie', tag: '#e3b341' },
-  hr: { look: { shirt: '#e8eef5', pants: '#3a3f58' }, hat: 'lanyard', tag: '#ff9f7a' },
+  ar: { look: { shirt: '#e8eef5', pants: '#3a3f58' }, hat: 'lanyard', tag: '#ff9f7a' },
   barista: { look: { shirt: '#f4efe6', pants: '#3a2e2a' }, hat: 'barista', tag: '#c08a50' },
   receptionist: { look: { shirt: '#7d5ba6', pants: '#2f2a3a' }, hat: 'receptionist', tag: '#9fd6ff' },
   janitor: { look: { shirt: '#5b7a99', pants: '#3a4152' }, hat: 'janitor', tag: '#e3b341' },
@@ -841,7 +841,7 @@ class Layout {
   }
 }
 
-class Worker {
+class OfficePerson {
   constructor(id, { isBot = false, outfit = null, name = null } = {}) {
     this.id = id;
     this.isBot = isBot;
@@ -905,7 +905,7 @@ class Worker {
     if (!this.goal || this.goal.x !== point.x || this.goal.y !== point.y) {
       this.goal = { x: point.x, y: point.y };
       const here = { x: this.x, y: this.y };
-      this.path = Worker.router ? Worker.router.route(here, this.goal) : [this.goal];
+      this.path = OfficePerson.router ? OfficePerson.router.route(here, this.goal) : [this.goal];
     }
     this.mood = mood;
     this.seatKey = seatKey;
@@ -2577,9 +2577,9 @@ class Office {
       return false;
     }
     this.orientation = orientation;
-    Worker.router = null;
+    OfficePerson.router = null;
     this.layout = new Layout(this.snapshot.rooms, this.orientation);
-    Worker.router = this.layout;
+    OfficePerson.router = this.layout;
     for (const worker of this.workers.values()) {
       worker.x = null;
       worker.y = null;
@@ -2717,10 +2717,10 @@ class Office {
   }
 
   accept(snapshot) {
-    Worker.router = null;
+    OfficePerson.router = null;
     this.staff = snapshot.staff || null;
     this.layout = new Layout(snapshot.rooms, this.orientation);
-    Worker.router = this.layout;
+    OfficePerson.router = this.layout;
     this.snapshot = snapshot;
     if (this.relayout()) {
       this.size = '';
@@ -2744,7 +2744,7 @@ class Office {
         const id = `${room.id}:bot`;
         wanted.add(id);
         if (!this.workers.has(id)) {
-          this.workers.set(id, new Worker(id, { isBot: true, name: room.botName }));
+          this.workers.set(id, new OfficePerson(id, { isBot: true, name: room.botName }));
         }
       }
       if (room.crew === 'roaming') {
@@ -2755,7 +2755,7 @@ class Office {
         const existing = this.workers.get(spot.key);
         let worker = existing;
         if (!existing || existing.outfit !== (spot.desk.outfit || null)) {
-          worker = new Worker(spot.key, { outfit: spot.desk.outfit || null });
+          worker = new OfficePerson(spot.key, { outfit: spot.desk.outfit || null });
           if (existing) {
             Object.assign(worker, { x: existing.x, y: existing.y, home: existing.home });
           }
@@ -2770,7 +2770,7 @@ class Office {
       const id = `staff:${member.id}`;
       wanted.add(id);
       if (!this.workers.has(id) || this.workers.get(id).outfit !== member.outfit) {
-        this.workers.set(id, new Worker(id, { outfit: member.outfit, name: member.name }));
+        this.workers.set(id, new OfficePerson(id, { outfit: member.outfit, name: member.name }));
       }
       const worker = this.workers.get(id);
       worker.name = member.name;

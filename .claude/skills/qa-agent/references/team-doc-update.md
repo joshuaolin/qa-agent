@@ -104,5 +104,5 @@ exactly as many values as the template row has cells, or the engine stops.
    what was not checked.
 
 Unicode in the config JSON (curly quotes, dashes) is fine as typed characters;
-invisible ones are not. See coding-partner code-style, "Invisible
+invisible ones are not. See developer code-style, "Invisible
 characters".

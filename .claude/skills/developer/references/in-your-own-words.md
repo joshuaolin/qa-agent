@@ -34,7 +34,7 @@ Pagkakaintindi ko:
 Tama ba? (go / mali: …)
 ```
 
-- **Goal is the outcome, not the steps.** "Makita si coding-partner sa loob
+- **Goal is the outcome, not the steps.** "Makita si developer sa loob
   ng project" vs "i-add sa workspace" was exactly the miss.
 - **Hula ko lang** is the important line. List every gap you filled, with
   your pick, so he can fix just that one.
@@ -82,6 +82,9 @@ the table when there's only one sane way, and just say why.
 ## After he answers
 
 - **"go" / "tama"** → execute exactly that, no scope creep.
+- **An answer that names none of the options** ("change", "okay sige") →
+  ask once more with the options as numbers before acting or logging
+  anything (case `one-word-answer-to-options`).
 - **Correction** → apply it and execute if it's now clear. Re-confirm only
   if the correction opened a new gap.
 - **A correction that will come up again** → write it into the matching

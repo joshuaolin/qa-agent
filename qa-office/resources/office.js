@@ -25,7 +25,8 @@ module.exports = {
     cwd: REPO,
     addDirs: [],
     permissionMode: 'manual',
-    userName: 'YOU'
+    userName: 'YOU',
+    wakePhrase: 'hey claude'
   },
 
   staff: {
@@ -88,13 +89,13 @@ module.exports = {
       busyWithinMinutes: 15,
       workday: { from: '07:30', homeAfter: '18:00', days: WEEKDAYS, perDesk: false, arriveBetween: ['08:00', '09:30'] },
       roles: [
-        { id: 'dev', name: 'CODY', title: 'DEVELOPER', role: 'Developer (coding partner)', outfit: 'hoodie', watch: [{ dir: roleDir('dev') }] },
-        { id: 'tc', name: 'TESS', title: 'TEST ANALYST', role: 'Test analyst (test case writing and execution)', outfit: 'cardigan', watch: [{ dir: roleDir('tc') }] },
+        { id: 'dev', name: 'CODY', title: 'DEVELOPER', role: 'Developer', outfit: 'hoodie', watch: [{ dir: roleDir('dev') }] },
+        { id: 'tc', name: 'TESS', title: 'TEST ANALYST', role: 'Tester: test analyst (test case writing and execution)', outfit: 'cardigan', watch: [{ dir: roleDir('tc') }] },
         { id: 'bugs', name: 'BEN', title: 'BUG INVESTIGATOR', role: 'Bug investigator', outfit: 'detective', watch: [{ dir: roleDir('bugs') }] },
-        { id: 'review', name: 'XANDER', title: 'CODE REVIEWER', role: 'Code reviewer', outfit: 'reviewer', watch: [{ dir: roleDir('review') }] },
-        { id: 'analyst', name: 'ANA', title: 'FAILURE ANALYST', role: 'Failure analyst', outfit: 'labcoat', watch: [{ dir: roleDir('analyst') }] },
-        { id: 'auto', name: 'GWEN', title: 'AUTOMATION QA', role: 'Automation QA (any Playwright run)', outfit: 'headphones', watch: [{ dir: roleDir('auto') }] },
-        { id: 'visual', name: 'VINCE', title: 'VISUAL QA', role: 'Visual QA (UI work, Figma checks, visual compare)', outfit: 'beret', watch: [{ dir: roleDir('visual') }] }
+        { id: 'review', name: 'XANDER', title: 'CODE REVIEWER', role: 'Reviewer agent (code reviewer)', outfit: 'reviewer', watch: [{ dir: roleDir('review') }] },
+        { id: 'analyst', name: 'ANA', title: 'FAILURE ANALYST', role: 'Failure analyst agent', outfit: 'labcoat', watch: [{ dir: roleDir('analyst') }] },
+        { id: 'auto', name: 'GWEN', title: 'AUTOMATION QA', role: 'Tester: automation QA (any Playwright run)', outfit: 'headphones', watch: [{ dir: roleDir('auto') }] },
+        { id: 'visual', name: 'VINCE', title: 'VISUAL QA', role: 'Tester: visual QA (UI work, Figma checks, visual compare)', outfit: 'beret', watch: [{ dir: roleDir('visual') }] }
       ]
     },
     {
@@ -108,7 +109,7 @@ module.exports = {
       workday: { from: '07:30', homeAfter: '18:00', days: WEEKDAYS, perDesk: false, arriveBetween: ['07:45', '08:15'] },
       roles: [
         { id: 'chief', name: 'CASEY', title: 'CHIEF OF STAFF', role: 'Chief of Staff (busy while a Claude session is active)', outfit: 'chief', whenIdle: 'rounds', alwaysTag: true, watch: [{ dir: roleDir('chief'), depth: 1 }] },
-        { id: 'hr', name: 'HANNA', title: 'HR', role: 'HR: hires and retires agents (busy while a skill or agent changes)', outfit: 'hr', watch: [{ dir: roleDir('hr'), match: '^SKILL\\.md$', depth: 1 }] }
+        { id: 'hr', name: 'HANNA', title: 'AR', role: 'AR agent (AI resources): hires and retires agents (busy while a skill or agent changes)', outfit: 'ar', watch: [{ dir: roleDir('hr'), match: '^SKILL\\.md$', depth: 1 }] }
       ]
     }
   ]

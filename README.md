@@ -32,10 +32,12 @@ updated `.md`, so the next run already knows it.
 ## Agent names
 
 > Renamed on 24 Nov 2026 so each name says what it does: joshtack-agent → coding-partner, conan-agent → bug-investigator, x-agent → reviewer-agent, analyst-agent → failure-analyst. If you installed the old folders, delete them, copy the new ones, and update the hook paths in step 5.
+>
+> Renamed again on 1 Dec 2026: coding-partner → developer. The old name still triggers it. If you installed `.claude/skills/coding-partner/`, replace it with `.claude/skills/developer/`.
 
-## Companion skill: coding-partner
+## Companion skill: developer
 
-`.claude/skills/coding-partner/` is the general coding partner that `qa-agent` builds on. It
+`.claude/skills/developer/` is the general developer skill that `qa-agent` builds on. It
 holds the rules for every project, QA or not: OOP and config-driven code with
 no comments, no side effects while testing, short Taglish replies that end
 with the exact command to run, evidence-based debugging, and node-cron
@@ -104,7 +106,7 @@ it opens a project, so there is nothing to copy:
    cd qa-agent
    claude
    ```
-   Type `/` and `/qa-agent` and `/coding-partner` show up in the suggestions.
+   Type `/` and `/qa-agent` and `/developer` show up in the suggestions.
    If they don't, start a new session or reload the VS Code window.
 2. To use them in another project, copy the four folders under
    `.claude/skills/` into that project's `.claude/skills/` and

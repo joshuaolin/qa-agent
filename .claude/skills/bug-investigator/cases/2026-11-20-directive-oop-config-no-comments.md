@@ -9,4 +9,4 @@ Nangyari:  The owner: Asked for the "OOP approach" and "linisin mo" on every mig
 Dahilan:   Directive, moved from auto-memory on 2026-11-23 so bug-investigator holds every directive in one place.
 Ayos:      Moved over from the owner's earlier memory notes.
 Rule:      Every script is OOP: one config-driven engine plus data, never one copy per site; no comments in code we write, the why goes to the README or a reference.
-Promoted:  coding-partner references/code-style.md
+Promoted:  developer references/code-style.md

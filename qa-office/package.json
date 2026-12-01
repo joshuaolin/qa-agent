@@ -8,6 +8,7 @@
     "demo": "node utilities/make-demo.js",
     "start": "node server.js",
     "check": "node utilities/check.js",
+    "wake:install": "node utilities/install-wake.js",
     "autostart:install": "powershell -NoProfile -ExecutionPolicy Bypass -File utilities/install-autostart.ps1",
     "autostart:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File utilities/install-autostart.ps1 -Remove",
     "autostart:now": "powershell -NoProfile -ExecutionPolicy Bypass -File utilities/autostart.ps1"

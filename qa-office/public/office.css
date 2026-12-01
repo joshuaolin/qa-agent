@@ -264,8 +264,14 @@ body.chat-open { padding-right: calc(min(460px, 100vw) + 16px); }
 .chat-title h2 { margin: 0; font-family: var(--pixel); font-size: 16px; font-weight: 400; }
 .badge { padding: 0 6px; font-size: 15px; color: var(--edge); background: var(--run); }
 .chat-status { flex: 1 1 100%; order: 3; font-size: 16px; color: var(--muted); }
+.chat-meter[hidden] { display: none; }
+.chat-meter { flex: 1 1 100%; order: 4; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.chat-meter i { flex: 0 0 120px; height: 8px; background: var(--edge); box-shadow: inset 0 0 0 1px var(--muted); position: relative; overflow: hidden; }
+.chat-meter i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--level, 0%); background: var(--pass); }
+.chat-meter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-actions { display: flex; gap: 8px; margin-left: auto; }
-.chat-actions .toggle { margin-left: 0; }
+.chat-actions .toggle { margin-left: 0; white-space: nowrap; }
+.chat-actions { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 
 .chat-list {
   flex: 1;
@@ -335,6 +341,12 @@ body.chat-open { padding-right: calc(min(460px, 100vw) + 16px); }
 .chat-buttons .send { background: var(--accent); color: var(--edge); }
 .chat-buttons .send:disabled { opacity: 0.5; cursor: wait; }
 .chat-buttons .stop { background: var(--fail); color: var(--edge); }
+.chat-buttons .mic.on { background: var(--fail); color: var(--edge); animation: mic-pulse 1.2s ease-in-out infinite; }
+.chat-buttons .lang { min-width: 3.2em; }
+.chat-actions .voice-on { background: var(--accent); color: var(--edge); }
+.chat-actions .wake-on { background: var(--fail); color: var(--edge); }
+@keyframes mic-pulse { 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .chat-buttons .mic.on { animation: none; } }
 
 .chat-head { position: relative; }
 .chat-menu {

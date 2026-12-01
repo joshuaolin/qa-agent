@@ -13,3 +13,4 @@ reports/
 .claude/settings.local.json
 qa-office/demo-data/
 qa-office/logs/
+qa-office/public/vendor/

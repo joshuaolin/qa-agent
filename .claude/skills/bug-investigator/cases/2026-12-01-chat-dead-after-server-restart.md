@@ -3,7 +3,7 @@ case: chat-dead-after-server-restart
 date: 2026-12-01
 area: qa-office / chat (public/chat.js, OfficeServer token)
 type: mistake
-skill: coding-partner
+skill: developer
 ---
 
 Nangyari:  The owner: "bakit hindi na nagana yung chat natin sa dashboard??" right after I restarted the live server at about 07:50 to load the sim clock.

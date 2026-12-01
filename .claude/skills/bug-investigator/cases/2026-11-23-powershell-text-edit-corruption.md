@@ -1,7 +1,7 @@
 ---
 case: powershell-text-edit-corruption
 date: 2026-11-23
-area: coding-partner / editing code and data files on Windows
+area: developer / editing code and data files on Windows
 type: mistake
 ---
 
@@ -9,5 +9,6 @@ Nangyari:  TC-AAV2266: three self-inflicted breaks while patching files with Pow
 Dahilan:   PowerShell 5.1 defaults: reads use the ANSI codepage, `-replace` ignores case, and `utf8` writes a BOM.
 Ayos:      Re-encoded write_tc.py in Python, restored the keys with `-creplace`, and re-saved review.json without a BOM. The shared writer (qa-agent testcase/write_tc.py) now reads JSON with utf-8-sig.
 Rule:      Change code or data files with the Edit/Write tools or Python using an explicit encoding. Never round-trip a file through Get-Content / -replace / Set-Content. If PowerShell is unavoidable, read with [IO.File]::ReadAllText (or Get-Content -Raw -Encoding utf8), replace with -creplace, write with [IO.File]::WriteAllText and UTF8Encoding($false).
-Promoted:  coding-partner references/code-style.md "Editing files from Windows PowerShell" (the owner's "update lahat lahat", 2026-11-23; reviewer-agent ✗ 5 → read side added to the rule, then synced)
+Promoted:  developer references/code-style.md "Editing files from Windows PowerShell" (the owner's "update lahat lahat", 2026-11-23; reviewer-agent ✗ 5 → read side added to the rule, then synced)
 Repeat:    2026-12-01: a one-line MEMORY.md change with `(Get-Content -Raw) -replace … | Set-Content -Encoding utf8` turned 12 em dashes into "â€”" and added a BOM. Caught by a byte check right after, then reversed exactly (cp1252 bytes → UTF-8, written with UTF8Encoding($false)). The rule was known and skipped because the edit "looked tiny". Memory files count as data files: use the Edit tool, every time.
+Repeat:    2026-12-01 (2nd that day): a scratchpad test script round-tripped through Get-Content -Raw / Set-Content -Encoding utf8 garbled its emoji test line. Caught in the diff notice, fixed with Edit. Scratch and test files count too.

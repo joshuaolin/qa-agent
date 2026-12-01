@@ -14,9 +14,10 @@ class ChatBridge {
   static STOP_GRACE_MS = 20 * 1000;
   static TURN_EVENTS = ['stream_event', 'assistant', 'control_request'];
 
-  constructor({ enabled = false, cliPath = null, cwd = process.cwd(), addDirs = [], permissionMode = 'manual', model = null, idleMinutes = 30, userName = 'YOU', extensionsDir = path.join(os.homedir(), '.vscode', 'extensions') } = {}) {
+  constructor({ enabled = false, cliPath = null, cwd = process.cwd(), addDirs = [], permissionMode = 'manual', model = null, idleMinutes = 30, userName = 'YOU', wakePhrase = 'hey claude', extensionsDir = path.join(os.homedir(), '.vscode', 'extensions') } = {}) {
     this.enabled = enabled;
     this.userName = String(userName).slice(0, 24);
+    this.wakePhrase = String(wakePhrase).toLowerCase().replace(/[^a-z ]/g, '').trim().slice(0, 40) || 'hey claude';
     this.cwd = cwd;
     this.addDirs = addDirs;
     this.permissionMode = permissionMode;
@@ -86,6 +87,7 @@ class ChatBridge {
       cwd: this.cwd,
       permissionMode: this.permissionMode,
       userName: this.userName,
+      wakePhrase: this.wakePhrase,
       pending: [...this.pending.values()].map((ask) => ask.event),
       cli: this.cli ? path.basename(path.dirname(path.dirname(path.dirname(this.cli)))) : null
     };

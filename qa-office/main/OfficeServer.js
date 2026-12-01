@@ -12,7 +12,10 @@ class OfficeServer {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/office.js': ['office.js', 'text/javascript; charset=utf-8'],
     '/office.css': ['office.css', 'text/css; charset=utf-8'],
-    '/chat.js': ['chat.js', 'text/javascript; charset=utf-8']
+    '/chat.js': ['chat.js', 'text/javascript; charset=utf-8'],
+    '/wake.js': ['wake.js', 'text/javascript; charset=utf-8'],
+    '/vendor/vosk.js': ['vendor/vosk.js', 'text/javascript; charset=utf-8', 'max-age=86400'],
+    '/vendor/wake-model.tar.gz': ['vendor/wake-model.tar.gz', 'application/gzip', 'max-age=86400']
   };
 
   static TOKEN_MARK = '{{OFFICE_TOKEN}}';
@@ -46,15 +49,15 @@ class OfficeServer {
     res.end(JSON.stringify(body, null, 2));
   }
 
-  sendAsset(res, [file, type]) {
+  sendAsset(res, [file, type, cache = 'no-store']) {
     fs.readFile(path.join(this.publicDir, file), (error, body) => {
       if (error) {
-        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end(error.message);
+        res.writeHead(error.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end(error.code === 'ENOENT' ? 'Not installed.' : error.message);
         return;
       }
       const content = file === 'index.html' ? body.toString('utf8').replace(OfficeServer.TOKEN_MARK, this.token) : body;
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache });
       res.end(content);
     });
   }

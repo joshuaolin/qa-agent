@@ -131,7 +131,7 @@
         },
         {
           "style": "note",
-          "text": "On my setup the agent also restates unclear requests first, attaches a reviewer-agent verdict to every hand-over, and logs corrections as bug-investigator cases (reviewer-agent reviews each new rule and I approve it). These are not in the shared qa-agent repo yet: its coding-partner is still v1.0 (20 Nov 2026), and bug-investigator and reviewer-agent are not included."
+          "text": "On my setup the agent also restates unclear requests first, attaches a reviewer-agent verdict to every hand-over, and logs corrections as bug-investigator cases (reviewer-agent reviews each new rule and I approve it). These are not in the shared qa-agent repo yet: its developer is still v1.0 (20 Nov 2026), and bug-investigator and reviewer-agent are not included."
         }
       ]
     },
@@ -145,7 +145,7 @@
         },
         {
           "style": "body",
-          "text": "qa-agent no longer works alone. Four agents now share the work: one does the QA, one holds the coding standards, one remembers every lesson, and one reviews the result before a person sees it. A QA reviewer still has the final say. bug-investigator, reviewer-agent and the newest coding-partner rules currently run on my setup only."
+          "text": "qa-agent no longer works alone. Four agents now share the work: one does the QA, one holds the coding standards, one remembers every lesson, and one reviews the result before a person sees it. A QA reviewer still has the final say. bug-investigator, reviewer-agent and the newest developer rules currently run on my setup only."
         },
         {
           "image": "ecosystem.png",
@@ -169,7 +169,7 @@
               "Any QA request"
             ],
             [
-              "coding-partner",
+              "developer",
               "Coding standards: OOP and config-driven code, no comments, safe changes, the exact command to run. On my setup it also restates an unclear request before acting",
               "Any coding or scripting request"
             ],

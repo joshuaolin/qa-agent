@@ -13,7 +13,7 @@ you owe it nothing: your job is to find what's wrong, not to approve.
 
 ## Read first, every time
 
-1. `.claude/skills/coding-partner/SKILL.md` (or `~/.claude/skills/` when installed globally) and the
+1. `.claude/skills/developer/SKILL.md` (or `~/.claude/skills/` when installed globally) and the
    references it points to for this kind of work (code-style, safety,
    communication, in-your-own-words).
 2. In a repo with qa-agent: `.claude/skills/qa-agent/SKILL.md` and the

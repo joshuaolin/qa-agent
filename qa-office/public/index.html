@@ -35,7 +35,11 @@
   <header class="chat-head">
     <div class="chat-title"><i class="brand-mark"></i><h2>CLAUDE</h2><span class="badge">chat</span></div>
     <span class="chat-status" id="chat-status">…</span>
+    <div class="chat-meter" id="chat-meter" hidden><i></i><span></span></div>
     <div class="chat-actions">
+      <button class="toggle" id="chat-wake" type="button">wake: off</button>
+      <button class="toggle" id="chat-voice" type="button" title="Read Claude's replies aloud">read aloud: off</button>
+      <button class="toggle" id="chat-voice-pick" type="button" title="Change the voice (plays a sample)">voice: auto</button>
       <button class="toggle" id="chat-history" type="button">history</button>
       <button class="toggle" id="chat-new" type="button">new</button>
       <button class="toggle" id="chat-close" type="button" aria-label="Close chat">×</button>
@@ -49,12 +53,16 @@
     <div class="chat-tray" id="chat-tray" hidden></div>
     <textarea id="chat-input" rows="3" placeholder="Ask like in VS Code… paste or drop screenshots (Enter to send, Shift+Enter for a new line)"></textarea>
     <div class="chat-buttons">
+      <button class="toggle lang" id="chat-lang" type="button" title="Language you speak in">FIL</button>
+      <button class="toggle mic" id="chat-mic" type="button" title="Talk: tap, speak, it sends when you pause">talk</button>
       <button class="toggle stop" id="chat-stop" type="button" hidden>stop</button>
       <button class="toggle send" id="chat-send" type="submit">send</button>
     </div>
   </form>
 </aside>
 <script src="/office.js"></script>
+<script src="/vendor/vosk.js"></script>
+<script src="/wake.js"></script>
 <script src="/chat.js"></script>
 </body>
 </html>
