@@ -198,6 +198,7 @@ class Outcome:
 
 class Summary:
     QUOTE = re.compile(r'"([^"]*)"')
+    LIST_GAP = re.compile(r"\s*,\s*(#\d+\s+)?")
     ORDER = ["FAIL", "NOT RUN", "BLOCKED", "PENDING PO", "ACCEPTED", "N/A", "PASS"]
     HEADS = {"FAIL": "FAILED", "PASS": "PASSED"}
     DETAILED = {"FAIL", "NOT RUN", "BLOCKED"}
@@ -213,12 +214,19 @@ class Summary:
         text = match.group(1)
         return f'"{text[:self.MAX_QUOTE]}…"' if len(text) > self.MAX_QUOTE else match.group(0)
 
+    def lists(self, seg):
+        runs = []
+        for match in self.QUOTE.finditer(seg):
+            if runs and self.LIST_GAP.fullmatch(seg[runs[-1][-1].end():match.start()]):
+                runs[-1].append(match)
+            else:
+                runs.append([match])
+        return [run for run in runs if len(run) > self.MAX_QUOTES]
+
     def segment(self, seg):
-        seg = re.sub(r"https?://[^/\s]+", "", seg)
-        quotes = self.QUOTE.findall(seg)
-        if len(quotes) > self.MAX_QUOTES:
-            head = seg[:seg.index('"')]
-            seg = head + ", ".join(f'"{q}"' for q in quotes[:self.MAX_QUOTES]) + f" (+{len(quotes) - self.MAX_QUOTES} more)"
+        seg = re.sub(r'https?://[^/\s"]+', "", seg)
+        for run in reversed(self.lists(seg)):
+            seg = seg[:run[self.MAX_QUOTES - 1].end()] + f" (+{len(run) - self.MAX_QUOTES} more)" + seg[run[-1].end():]
         return self.QUOTE.sub(self.quote, seg)
 
     def cut(self, text):

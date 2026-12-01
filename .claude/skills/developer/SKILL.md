@@ -34,7 +34,10 @@ in its own git worktree and never in the main checkout. A worktree is the
 last commit: uncommitted work, `node_modules` and `.env` are not in it, so
 brief it with the main checkout's path for reading, commit first (by path,
 on his say) when the job needs uncommitted files, and run checks that need
-`node_modules` or `.env` yourself in the main checkout. Brief it with the
+`node_modules` or `.env` yourself in the main checkout. If the harness
+refuses the worktree with a path mismatch (case `worktree-isolation-refused`),
+spawn it without `isolation` and name the worktree path in the brief
+(`git worktree add` one if none exists). Brief it with the
 ask in his own words, the files, the finish check and what it must not touch.
 Its return is a diff plus the check output: review it (reviewer-agent for
 anything the "When" table lists), then bring it into the main checkout only
