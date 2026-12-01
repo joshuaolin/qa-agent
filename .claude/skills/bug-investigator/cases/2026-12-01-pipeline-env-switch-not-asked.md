@@ -10,4 +10,4 @@ Nangyari:  The owner picked "1" = a demo run on MA-FR preview. Preview locale pa
 Dahilan:   Proven: the switch was a decision with two sane options (wait for preview, or move to PROD), and the orchestrator chose alone. That goes against developer rule 11. It also did not recheck preview before the next stage.
 Ayos:      The pilot report now opens with the switch and offers a preview rerun (one URL change in run.cjs). pipeline-log.md records the timeline.
 Rule:      When the environment the owner chose fails during a run, recheck it before the next stage; if it is still down, ask before switching (or pause). A switch that already happened leads the hand-over.
-Promoted:  written into agent-pipeline.md "Briefing a stage" on 2026-12-01, before the owner's go; it stays only if the owner says go
+Promoted:  agent-pipeline.md "Briefing a stage" (the owner's go 2026-12-01: "go mo yung 1-7")
