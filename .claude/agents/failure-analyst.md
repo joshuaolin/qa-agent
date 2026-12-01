@@ -43,7 +43,7 @@ a count cannot do: look at the evidence and say *why* each one fails.
 Only a JSON array, one object per item, nothing else:
 
 ```json
-[{"label": "CGV001", "key": "order_popup_opened | Failed at ...", "step": "order_popup_opened", "verdict": "environment: drafts list never finished loading", "evidence": "20261123_111454_CGV001_FAIL/FAILURE_CGV001.png: blank list area under Черновики, no error modal", "confidence": "high", "case": "bug-investigator case name or -"}]
+[{"label": "<site>", "key": "order_popup_opened | Failed at ...", "step": "order_popup_opened", "verdict": "environment: drafts list never finished loading", "evidence": "20261123_111454_CGV001_FAIL/FAILURE_CGV001.png: blank list area under Черновики, no error modal", "confidence": "high", "case": "bug-investigator case name or -"}]
 ```
 
 Rules: read-only, change nothing, re-run nothing. Never guess: if the

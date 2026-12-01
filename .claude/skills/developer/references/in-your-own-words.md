@@ -51,7 +51,7 @@ in this loop:
 1. **Reproduce** the problem or the current state in the real thing (the
    running app, the live page, the actual data). For new work, look at what
    is there now.
-2. **Write down the check** that will prove it's done. For example: "NOUK
+2. **Write down the check** that will prove it's done. For example: "<site>
    login-health passes with `--no-deps`", "12 of 12 order sites show the Rx
    link after the nav click", "at 10:00, 14:00 and 17:00 the office shows
    people".

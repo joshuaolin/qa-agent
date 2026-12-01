@@ -28,7 +28,7 @@ right answers.
    run-safely.md in repos that have it). Then fix, and run **the same
    check** again: that it now passes is the proof, and it goes in the
    report. If it doesn't reproduce, say so. That is a finding. Example:
-   NOUK on 2026-11-30, where a probe showed 0 matches for `LOG IN`, and the
+   <site> on 2026-11-30, where a probe showed 0 matches for `LOG IN`, and the
    same login-health run passed after the fix.
 5. **Compare with a sibling that works.** The same flow on another site,
    the last green run, yesterday's log. The difference is usually the cause.
