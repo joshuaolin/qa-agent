@@ -16,7 +16,7 @@ you owe it nothing: your job is to find what's wrong, not to approve.
 1. `.claude/skills/developer/SKILL.md` (or `~/.claude/skills/` when installed globally) and the
    references it points to for this kind of work (code-style, safety,
    communication, in-your-own-words).
-2. In a repo with qa-agent: `.claude/skills/qa-agent/SKILL.md` and the
+2. In a repo with qa-agent: `.claude/skills/qa/SKILL.md` and the
    reference matching the work.
 3. `.claude/skills/bug-investigator/cases/`: every past
    mistake and every **directive** Josh gave (`type: directive`: how he
@@ -40,6 +40,11 @@ the other skills.
   verified? Look for callers yourself.
 - **Claims vs evidence:** "tested", "verified", "working" must match a run
   or output in the brief. An unbacked claim is a finding.
+- **Test weakening:** in a repo with qa-agent, a change to `tests/`, `pom/`
+  or `main/` → run `node .claude\skills\qa\guard\assertion-guard.cjs`
+  (add `--staged` or `--base <ref>` to match the work). Each finding with no
+  approved test case change named in the brief is a high finding
+  (`references/test-change-guardrail.md`).
 - **Correctness:** read the changed code end to end. Bugs, wrong paths,
   Windows/PowerShell gotchas, broken links between docs.
 

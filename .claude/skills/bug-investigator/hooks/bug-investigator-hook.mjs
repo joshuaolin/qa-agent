@@ -40,12 +40,12 @@ class BugInvestigatorHook {
   static REFERENCE_POINTERS = [
     {
       pattern: /essilor\.com/i,
-      file: '.claude/skills/qa-agent/references/feature-maps/gws.md',
+      file: '.claude/skills/qa/references/feature-maps/gws.md',
       text: 'essilor.com: read qa-agent references/feature-maps/gws.md, section "Traps", before writing or running any check on these sites.',
     },
     {
       pattern: /atlassian\.net|\bjira\b/i,
-      file: '.claude/skills/qa-agent/references/jira-api.md',
+      file: '.claude/skills/qa/references/jira-api.md',
       text: 'Jira: read qa-agent references/jira-api.md first and call Jira only through main/JiraClient.js (the api.atlassian.com gateway). The site URL returns 401 for a scoped token; that is not a dead token.',
     },
   ];

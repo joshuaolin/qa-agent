@@ -48,6 +48,12 @@ Rules for every task:
   team. Test one cycle with the bot's own test switch (login health:
   `LOGIN_HEALTH_ONLY=<site>` plus `--no-deps`).
 - **Login checks end at 20:30.** That is the last cycle, never later.
+- **Survive a network drop.** A job that needs the network waits for the one
+  service it needs (with a deadline before the next slot and a few minutes of
+  grace), retries only on network errors, queues what it can't deliver and
+  sends it later marked as late, and logs the outage. Settings the owner picks for
+  "AM and NOON" go into both wrappers. B2B: `NetworkGuard` + `AlertOutbox`
+  (tests/B2B/README.md "When the internet drops").
 - **Re-registering needs his Windows password** for Password logon. He runs
   that script himself in admin PowerShell; never ask for the password in chat.
 

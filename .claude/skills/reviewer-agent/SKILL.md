@@ -72,4 +72,6 @@ when he answers:
   that matters most; every miss also becomes a bug-investigator case.
 
 When he asks "pwede na ba i-automate X?", answer from the ledger: reviews
-in that area, misses, and the last miss's date.
+in that area, misses, and the last miss's date. In a repo with qa-agent,
+also give the autonomy level the numbers support, from the gates in
+`.claude\skills\qa\references\agent-kpis.md`.
