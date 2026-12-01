@@ -3,6 +3,7 @@ case: qa-office-empty-office
 date: 2026-11-30
 area: qa-office / public/office.js (AFTER_WORK, QA Lab roles)
 type: correction
+skill: coding-partner
 ---
 
 Nangyari:  The owner: "naka idle yung qa lab, wala ng tao" and "nag uuwian agad di man lang tumambay sa coffee area ... mas better yung last time or may mali sa logic".

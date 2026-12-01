@@ -1,9 +1,14 @@
 # QA Office
 
 A pixel office in the browser that shows scheduled test runs and agent roles
-as people at desks. Every desk is one site or one role. The office only
-**reads** the folders your checks already write, so it can't break anything.
-It never writes, sends email or posts anywhere.
+as people at desks. Every desk is one site or one role.
+
+- **The office view** only **reads** the folders your checks already write,
+  so it can't break anything. It never writes, sends email or posts anywhere.
+- **The chat panel** (off in the demo config) is different: it drives your
+  local Claude Code CLI with your own login, so it can edit files and run
+  commands like a Claude Code session, within what its permission mode
+  allows. See "Chat with Claude in the browser" below.
 
 ## Run the demo
 
@@ -16,10 +21,11 @@ npm start
 Open http://localhost:4321. Stop it with Ctrl+C.
 - Node 18 or newer, no npm dependencies, so there's no `npm install`.
 - `npm run demo` writes fake runs to `qa-office/demo-data/` (git-ignored),
-  always that folder, replacing what was there.
+  always that folder, replacing what was there: 7 days of history per site,
+  one failure with a screenshot per run room, and role activity.
 - The office follows your local clock and the hours in the config (Mon-Fri,
   about 07:30-18:00). At night or on a weekend you see a dark office with
-  only the people who are still working.
+  only the people who are still working, plus the night shift.
 - Use another port with `$env:QA_OFFICE_PORT = '4400'; npm start`.
 
 Check the data without the browser:
@@ -41,37 +47,103 @@ these entries at your folders:
 
 | Config entry | Reads | Example |
 | --- | --- | --- |
-| a room's `runsDir` | run folders named `YYYYMMDD_HHMMSS_<LABEL>_<PASS\|FAIL\|RUNNING>`, each with an optional `result.json` (`code`, `site`, `status`, `stepReached`, `remarks`, `attempt`, `finishedAt`) | your Playwright report folder |
+| a room's `runsDir` | run folders named `YYYYMMDD_HHMMSS_<LABEL>_<PASS\|FAIL\|RUNNING>`, each with an optional `result.json` (`code`, `site`, `status`, `stepReached`, `remarks`, `attempt`, `finishedAt`) and an optional `FAILURE*.png` | your Playwright report folder |
 | a room's `pulse.logDir` | the newest `scheduler-*.log`: `Cycle started.` means a cycle is running, `Cycle finished` or `Next cycle:` means it's done | your scheduler's log folder |
-| a role's `watch` | file times only: the role is busy when a matching file changed in the last `busyWithinMinutes` | `.claude/projects` with `match: '\\.jsonl$', depth: 1` (a Claude session is active), `.claude/skills` with `match: '^SKILL\\.md$', depth: 1` (a skill changed) |
+| a role's `watch` | file times only: the role is busy when a matching file changed in the last `busyWithinMinutes`. `depth` looks folders down, `dirMatch` keeps only matching subfolders | `.claude/projects` with `match: '\\.jsonl$', depth: 1` (a Claude session is active), `.claude/skills` with `match: '^SKILL\\.md$', depth: 1` (a skill changed) |
 
 ## What you see
 
-- **Floor plan:** a hallway runs down the middle with rooms on both sides.
-  `Layout` puts each room in the shorter wing and sizes it to its desks, so
-  a new room is only a config entry. The Coffee Shop and the Game Room are
-  at the end of the hallway, and the reception desk is by the entrance.
+- **Floor plan:** a hallway with rooms on both sides. `Layout` sizes each
+  room to its desks and picks a vertical or horizontal plan for your screen
+  shape, so a new room is only a config entry. The Coffee Area and the
+  Gaming Room are at the end of the hallway, and the reception desk is by
+  the entrance.
 - **Run rooms** (`crew: 'perDesk'`): one checker per site. The desk screen is
   green on pass, red on fail, yellow while running, and gray when a run
-  never finished. Checkers type while their site runs, stay at the desk on a
-  fail, and take a break once it passes.
-- **Role rooms** (`crew: 'roles'`): one person per role. A busy role types.
-  An idle role reads at its desk part of the time (`whenIdle: 'desk'`) or
-  walks the floor (`whenIdle: 'rounds'`).
-- **Staff:** a barista and a receptionist, on duty during `staff.workday`.
-  The receptionist greets people who arrive and says goodbye to people who
-  leave.
-- **Coffee Shop:** counter, barista, window bar, café tables for two, water
-  cooler chats.
-- **Game Room:** TV and console with a couch facing it, arcade cabinets (a
-  cat sleeps on one), ping-pong, foosball, a board game and bean bags.
+  never finished. Checkers type while their site runs and stay at the desk
+  on a fail. A run that takes seconds is easy to miss, so checkers stay at
+  their desks for the whole cycle and for `deskAfterRunMinutes` after it.
+  The **LOGIN BOT** (`botName`) works next to them and sleeps on its
+  charging dock at night.
+- **Role rooms** (`crew: 'roles'`): one person per role. The desk label shows
+  the role (`title`); the line under it shows the person's name and the time
+  of the last change ("CODY · 10:25"). A busy role types. An idle role reads
+  at its desk part of the time (`whenIdle: 'desk'`) or walks the floor
+  (`whenIdle: 'rounds'`).
+- **Staff in shifts:** 3 baristas, 3 receptionists and 3 janitors, one per
+  shift (06:00-14:00, 14:00-22:00, 22:00-06:00). A member with a `shift`
+  (`from`, `to`, `days`, overnight allowed) works that shift; one without
+  follows `staff.workday`. At a shift change the next person comes in and
+  the one before goes home. Janitors mop their way through every room
+  ("WET FLOOR!"); the receptionist greets people who arrive and says goodbye
+  to people who leave.
+- **Coffee Area:** counter, barista, window bar, café tables, water cooler
+  chats. **Gaming Room:** TV and console, arcade cabinets (a cat sleeps on
+  one), ping-pong, foosball, a board game and bean bags.
 - **A day at the office:** people arrive at random times inside each room's
   `arriveBetween`. Once a site is done for the day, its checker takes a
-  30-90 min break, then goes home now, waits for their batch, lingers, or
-  stays until closing (randomized, fixed per day). Short English dialog
-  plays wherever people are together.
-- **Night:** after office hours the lights go down and only people still
-  working stay. A login bot sleeps on its charging dock.
+  break, then goes home, waits for their batch, lingers, or stays until
+  closing (randomized, fixed per day). Short English dialog plays wherever
+  people are together.
+
+### Failures, alerts and history
+
+- **Ask Claude:** click a FAIL (or STALE, no result) desk. The chat opens
+  with a ready question: site, step reached, attempt, remarks and run
+  folder. Edit it if you like, then press Enter. Needs the chat on.
+- **Evidence:** shift+click any run desk to open its failure screenshot in
+  Explorer, or its run folder when there's no screenshot. The server only
+  opens a path that the current snapshot lists for that desk.
+- **Alerts:** a new FAIL beeps. When the tab is in the background, it also
+  shows a desktop notification (allow it once when the browser asks). The
+  chat also alerts when Claude finishes or asks you something while the
+  panel is closed.
+- **History:** hover a desk for the last 7 days, one mark per day with that
+  day's final status.
+
+## Chat with Claude in the browser
+
+Turn it on in `resources/office.js`:
+
+```js
+chat: { enabled: true, cwd: '<your repo>', addDirs: [], permissionMode: 'manual', userName: 'YOU' }
+```
+
+`manual` (the default) asks you before every tool that edits files or runs
+commands. `auto` lets Claude Code's classifier decide and asks far less: only
+switch to it on purpose, in a repo you trust.
+
+- It runs the Claude Code CLI that ships with the VS Code extension
+  (`~/.vscode/extensions/anthropic.claude-code-*`), or `cliPath` if you set
+  it, with your own Claude login. It starts in `cwd`, so that repo's skills,
+  memory, hooks and settings load. Optional: `model`, `idleMinutes` (30).
+- **One live session** (`--input-format stream-json`):
+  - **Send while it works:** a message sent during a task is added to that
+    task.
+  - **Approve or deny:** when the permission mode would ask you, an
+    "Allow <tool>?" card shows above the box.
+  - **Questions:** when Claude asks with options, they show as buttons plus
+    an "Other…" field.
+  - The process stays up between messages and closes after `idleMinutes`;
+    your next message resumes it.
+- **Screenshots:** paste them into the box (Ctrl+V) or drop them on the
+  panel. Up to 6 images, 5 MB each (png, jpg, gif, webp).
+- **While it works,** a line shows "✶ Cooking… 12s · Read file.js" with a
+  rotating verb, the time so far and the current step. **Stop** interrupts
+  the current task.
+- **history** lists your recent Claude chats for that repo with their first
+  message; open one and your next message continues it. **new** starts a
+  fresh chat.
+- **Safety:**
+  - The server only listens on 127.0.0.1 and answers only a `localhost`
+    Host, so DNS-rebinding pages get 403.
+  - Every `/chat` call also needs the random token that the server puts in
+    the page at start, and a request with any other Origin is refused, so
+    another website can't send prompts. After a server restart the page fetches the new token by
+    itself.
+  - A session id is used only if it is a UUID, so a browser can't pass
+    extra CLI flags.
+  - One chat process at a time. A stopped or crashed server kills it.
 
 ## View and zoom
 
@@ -89,13 +161,21 @@ these entries at your folders:
 npm run autostart:install
 ```
 
-This registers a Task Scheduler task that runs `utilities/autostart.ps1` 30 s
-after you log on, also after a shutdown. The script starts the server hidden
-if nothing answers on its port, writes its output to `logs/office.log`, and
-opens the page.
+This registers two Task Scheduler tasks in the folder `\automation\`:
+
+- **QA Office** runs `wscript.exe //B //Nologo utilities\hidden.vbs -Port 4321`
+  30 s after you log on, also after a shutdown. `hidden.vbs` runs
+  `utilities\autostart.ps1` with no window and hands its exit code back to
+  the task. The script starts the server hidden if nothing answers on its
+  port, writes its output to `logs/office.log`, and opens the page.
+- **QA Office watchdog** runs the same with `-NoBrowser` every 10 min and
+  starts the server again if it stopped.
+
+Neither task opens a window. A `powershell -WindowStyle Hidden` task action
+still flashes a console, so it isn't used.
 
 - `npm run autostart:now` runs it once.
-- `npm run autostart:remove` removes the task.
+- `npm run autostart:remove` removes both tasks.
 - Options go after `--`, and remove needs the same `-TaskPath` you installed
   with:
   ```powershell
@@ -107,12 +187,17 @@ opens the page.
 
 | File | Job |
 | --- | --- |
-| `main/RunFolderScanner.js` | Newest run folder per site and its `result.json`. A running site keeps the code of its previous run |
+| `main/RunFolderScanner.js` | Newest run folder per site, its `result.json`, its `FAILURE*.png` and the final status of each of the last days. A running site keeps the code of its previous run |
 | `main/SchedulerPulse.js` | Reads the scheduler log tail: working, waiting, off hours, or offline (an old log inside the window) |
 | `main/ActivityWatcher.js` | Role status from file times, optionally one or more folders deep |
 | `main/WorkDay.js` | Office hours, arrival times, and when a site is done for the day |
-| `main/OfficeServer.js` | Serves `public/` on 127.0.0.1 only and pushes a snapshot every `pushEveryMs` over server-sent events (`/events`). The raw snapshot is at `/state` |
-| `public/office.js` | The canvas: layout, routing through doors, people, hangout spots, dialog, after-work plans, zoom |
+| `main/OfficeState.js` | Builds the snapshot: rooms, desks, and which staff are on shift |
+| `main/OfficeServer.js` | Serves `public/` on 127.0.0.1 only and pushes a snapshot every `pushEveryMs` over server-sent events (`/events`). The raw snapshot is at `/state`. Also the `/chat` routes and `/office/open` |
+| `main/ChatBridge.js` | Keeps one Claude Code CLI process per chat and turns its stream into chat events, permission cards and question cards |
+| `main/ChatHistory.js` | Lists past sessions and reads a transcript for the history menu |
+| `main/OfficeClock.js` | A preview clock for `?at=HH:MM&speed=N` |
+| `public/office.js` | The canvas: layout, routing through doors, people, hangout spots, dialog, after-work plans, zoom, alerts |
+| `public/chat.js` | The chat panel |
 
 The characters and furniture are drawn from text-grid sprites in code, so
 there are no image assets to license.

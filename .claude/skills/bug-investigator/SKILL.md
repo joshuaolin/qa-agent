@@ -1,6 +1,6 @@
 ---
 name: bug-investigator
-description: Josh's bug investigation agent and the keeper of every bug and mistake we've made, so none of them happen twice. Investigates with evidence (no guessing), logs each case in a casebook with root cause, fix and a prevention rule, and promotes rules that apply beyond the case into the skill they belong to (coding-partner, qa-agent, or itself). Trigger when something broke, is slow or flaky, any "bakit" or debugging; when Josh corrects you, in Taglish or English ("mali", "hindi yan", "ulit", "sayang oras", "hindi yan ibig ko sabihin", "that's wrong", "not what I meant", "redo it", "why did it fail"); when he gives a standing instruction ("dapat", "lagi", "take note", "from now on", "always", "remember"); when a run fails; and before starting work in an area, to check the casebook for known pitfalls. Any repo. Formerly conan-agent: "conan", "kay conan", "ask conan" mean this skill.
+description: Josh's bug investigation agent and the keeper of every bug and mistake we've made, so none of them happen twice. Investigates with evidence (no guessing), logs each case in a casebook with root cause, fix and a prevention rule, and promotes rules that apply beyond the case into the skill they belong to (coding-partner, qa-agent, or itself). Trigger when something broke, is slow or flaky, any "bakit" or debugging; when Josh corrects you, in Taglish or English ("mali", "hindi yan", "ulit", "sayang oras", "hindi yan ibig ko sabihin", "that's wrong", "not what I meant", "redo it", "why did it fail"); when he gives a standing instruction ("dapat", "lagi", "take note", "from now on", "always", "remember"); when a run fails; when he asks what's still open ("anong pending natin", "ano pa kulang", "ketchup", "status"); and before starting work in an area, to check the casebook for known pitfalls. Any repo. Formerly conan-agent: "conan", "kay conan", "ask conan" mean this skill.
 ---
 
 # bug-investigator
@@ -16,6 +16,7 @@ coding-partner codes, bug-investigator remembers.
 | Something broke, is slow or flaky, "bakit", any debugging | [investigate.md](references/investigate.md) |
 | A case is solved, or Josh corrected you | [casebook.md](references/casebook.md) |
 | Starting work in an area (a site, a suite, a file, a kind of ask) | search `cases/` for it first |
+| He asks what's open ("anong pending natin", "ketchup", "status"), or a long session ends | [pending.md](references/pending.md) |
 
 ## The rules, short
 
@@ -52,3 +53,10 @@ coding-partner codes, bug-investigator remembers.
   It's a keyword nudge, not a classifier: it misses phrasings it doesn't
   list and fires on harmless ones ("gawin mo ulit"). When a correction slips
   past it, add the phrase to `BugInvestigatorHook.TRIGGERS`.
+- **UserPromptSubmit** also points at the reference to read first when the
+  prompt names an area that already burned us: `essilor.com` → qa-agent
+  `feature-maps/gws.md` Traps, `atlassian.net` or `jira` → qa-agent
+  `jira-api.md` and `JiraClient`. A pointer fires only if that reference
+  exists in the current project. Add one to
+  `BugInvestigatorHook.REFERENCE_POINTERS` when a case shows a reference had
+  the answer and wasn't read.

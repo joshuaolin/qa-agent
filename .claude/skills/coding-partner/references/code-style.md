@@ -29,6 +29,10 @@ same holds for every script, one-offs included.
   "consolidated in 1 file". Never one file per item.
 - **Per-target quirks are options, not branches.** Name the option for the
   difference (`opensOrderFormInPopup`), never for the site (`if (site === 'cgv')`).
+- **Grep the class before adding a method.** A second method with the same
+  name (a later `static` most of all) silently replaces the first. After the
+  change, run the exact function you changed, not only the end-to-end dry
+  run, which may never call it (case `static-helper-shadowed`).
 - **Building ahead is fine.** He adds helpers before they're needed ("add
   hover sa ActionDriver kahit di pa gagamitin"). Put them in the shared class,
   following its existing method shape.

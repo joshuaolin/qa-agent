@@ -15,12 +15,30 @@ class OfficeState {
     this.staffDay = this.staff && this.staff.workday ? new WorkDay({ ...this.staff.workday, perDesk: false }) : null;
   }
 
+  static onShift({ from, to, days = [0, 1, 2, 3, 4, 5, 6] }, now) {
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const start = WorkDay.minutesOf(from);
+    const end = WorkDay.minutesOf(to);
+    if (start <= end) {
+      return days.includes(now.getDay()) && minutes >= start && minutes < end;
+    }
+    if (minutes >= start) {
+      return days.includes(now.getDay());
+    }
+    const yesterday = (now.getDay() + 6) % 7;
+    return minutes < end && days.includes(yesterday);
+  }
+
   staffSnapshot(now) {
     if (!this.staff) {
       return null;
     }
     const day = this.staffDay ? this.staffDay.read([], now) : { open: true };
-    return { open: day.open, opensAt: day.opensAt || null, members: this.staff.members || [] };
+    const members = (this.staff.members || []).map((member) => ({
+      ...member,
+      onDuty: member.shift ? OfficeState.onShift(member.shift, now) : day.open
+    }));
+    return { open: members.some((member) => member.onDuty), opensAt: day.opensAt || null, members };
   }
 
   static dressed(room, desks) {
@@ -46,6 +64,7 @@ class OfficeState {
       crew: room.crew,
       cols: room.cols || null,
       accent: room.accent || null,
+      deskAfterRunMinutes: room.deskAfterRunMinutes || 0,
       style: room.style || null,
       botName: room.botName || null,
       desks,

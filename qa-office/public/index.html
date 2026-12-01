@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="office-token" content="{{OFFICE_TOKEN}}">
 <title>QA Office</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +16,7 @@
   <span class="clock" id="clock"></span>
   <button class="toggle" id="names" type="button">names: auto</button>
   <button class="toggle" id="view" type="button">view: fit</button>
+  <button class="toggle chat-toggle" id="chat-toggle" type="button"><i class="chat-dot"></i>chat</button>
   <span class="link" id="link">connecting…</span>
 </header>
 <section class="hud" id="hud"></section>
@@ -29,6 +31,30 @@
   <span><i class="dot stale"></i>never finished</span>
   <span class="hint">hover a desk for details · click a room or card to zoom · Esc to go back</span>
 </footer>
+<aside class="chat" id="chat" hidden aria-label="Chat with Claude">
+  <header class="chat-head">
+    <div class="chat-title"><i class="brand-mark"></i><h2>CLAUDE</h2><span class="badge">chat</span></div>
+    <span class="chat-status" id="chat-status">…</span>
+    <div class="chat-actions">
+      <button class="toggle" id="chat-history" type="button">history</button>
+      <button class="toggle" id="chat-new" type="button">new</button>
+      <button class="toggle" id="chat-close" type="button" aria-label="Close chat">×</button>
+    </div>
+    <div class="chat-menu" id="chat-menu" hidden></div>
+  </header>
+  <div class="chat-list" id="chat-list"></div>
+  <div class="chat-asks" id="chat-asks" hidden></div>
+  <form class="chat-form" id="chat-form">
+    <div class="chat-spinner" id="chat-spinner" hidden></div>
+    <div class="chat-tray" id="chat-tray" hidden></div>
+    <textarea id="chat-input" rows="3" placeholder="Ask like in VS Code… paste or drop screenshots (Enter to send, Shift+Enter for a new line)"></textarea>
+    <div class="chat-buttons">
+      <button class="toggle stop" id="chat-stop" type="button" hidden>stop</button>
+      <button class="toggle send" id="chat-send" type="submit">send</button>
+    </div>
+  </form>
+</aside>
 <script src="/office.js"></script>
+<script src="/chat.js"></script>
 </body>
 </html>

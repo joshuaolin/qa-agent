@@ -23,7 +23,7 @@ class ActivityWatcher {
     return b.at > a.at ? b : a;
   }
 
-  newestUnder(dir, pattern, depth) {
+  newestUnder(dir, pattern, depth, dirPattern = null) {
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -37,6 +37,9 @@ class ActivityWatcher {
       }
       const full = path.join(dir, entry.name);
       if (depth > 0 && entry.isDirectory()) {
+        if (dirPattern && !dirPattern.test(entry.name)) {
+          continue;
+        }
         const inner = this.newestUnder(full, pattern, depth - 1);
         newest = ActivityWatcher.newer(newest, inner && { at: inner.at, name: `${entry.name}/${inner.name}` });
         continue;
@@ -53,8 +56,8 @@ class ActivityWatcher {
     return newest;
   }
 
-  latestIn({ dir, match, depth = 0 }) {
-    return this.newestUnder(dir, match ? new RegExp(match, 'i') : null, depth);
+  latestIn({ dir, match, depth = 0, dirMatch = null }) {
+    return this.newestUnder(dir, match ? new RegExp(match, 'i') : null, depth, dirMatch ? new RegExp(dirMatch, 'i') : null);
   }
 
   latestFor(role) {
@@ -69,7 +72,7 @@ class ActivityWatcher {
     const busy = Boolean(latest) && now - latest.at <= this.busyWithinMs;
     return {
       label: role.id,
-      code: role.title ? `${role.name} · ${role.title}` : role.name,
+      code: role.title || role.name,
       name: role.name,
       site: role.role,
       outfit: role.outfit,

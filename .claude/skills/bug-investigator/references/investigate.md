@@ -21,9 +21,15 @@ right answers.
 3. **Read the code path end to end** before blaming a piece of it: entry
    point → the function that failed → what it calls. Not just the file whose
    name sounds right.
-4. **Reproduce before you fix.** Run the failing case yourself, safely (see
-   coding-partner's safety.md, and qa-agent's run-safely.md in repos that
-   have it). If it doesn't reproduce, say so. That is a finding.
+4. **A failing check first, then the fix.** Before you change anything,
+   have a check that fails because of the bug: the failing spec run with
+   one site and `--no-deps`, a probe script, a command and its output. Run
+   it yourself, safely (see coding-partner's safety.md, and qa-agent's
+   run-safely.md in repos that have it). Then fix, and run **the same
+   check** again: that it now passes is the proof, and it goes in the
+   report. If it doesn't reproduce, say so. That is a finding. Example:
+   NOUK on 2026-11-30, where a probe showed 0 matches for `LOG IN`, and the
+   same login-health run passed after the fix.
 5. **Compare with a sibling that works.** The same flow on another site,
    the last green run, yesterday's log. The difference is usually the cause.
 6. **One hypothesis at a time.** Change one thing, re-run, read the result.

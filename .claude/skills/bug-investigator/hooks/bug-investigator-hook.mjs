@@ -37,6 +37,18 @@ class Casebook {
 class BugInvestigatorHook {
   static TRIGGERS = /\b(mali|ulit|bakit|sayang|sira|nasira|fail(ed|s|ing)?|errors?|bug|ulitin|hindi tama|iba (ang )?ibig|di mo nakuha|broken|wrong|incorrect|redo|messed up|not what i (meant|asked|wanted)|that['’]?s not (it|right|what)|does ?n[o'’]t work|did ?n[o'’]t work|not working|still (failing|broken)|why (did|does|is|isn['’]?t)|hindi yan|hindi ganyan|di yan|hindi gumana|di gumana|ayaw gumana)\b/i;
   static LATEST_COUNT = 5;
+  static REFERENCE_POINTERS = [
+    {
+      pattern: /essilor\.com/i,
+      file: '.claude/skills/qa-agent/references/feature-maps/gws.md',
+      text: 'essilor.com: read qa-agent references/feature-maps/gws.md, section "Traps", before writing or running any check on these sites.',
+    },
+    {
+      pattern: /atlassian\.net|\bjira\b/i,
+      file: '.claude/skills/qa-agent/references/jira-api.md',
+      text: 'Jira: read qa-agent references/jira-api.md first and call Jira only through main/JiraClient.js (the api.atlassian.com gateway). The site URL returns 401 for a scoped token; that is not a dead token.',
+    },
+  ];
 
   constructor(event, casebook) {
     this.event = event;
@@ -44,8 +56,10 @@ class BugInvestigatorHook {
   }
 
   async run() {
-    const input = await this.readInput();
-    const context = this.event === 'session' ? this.sessionContext() : this.promptContext(input.prompt || '');
+    const input = (await this.readInput()) || {};
+    const prompt = typeof input.prompt === 'string' ? input.prompt : '';
+    const cwd = typeof input.cwd === 'string' ? input.cwd : process.cwd();
+    const context = this.event === 'session' ? this.sessionContext() : this.promptContext(prompt, cwd);
     if (!context) return;
     process.stdout.write(JSON.stringify({
       hookSpecificOutput: {
@@ -77,10 +91,16 @@ class BugInvestigatorHook {
 
   static AGENT_MESSAGE = /<agent-message\b|^Another Claude session sent a message/;
 
-  promptContext(prompt) {
+  promptContext(prompt, cwd) {
     if (BugInvestigatorHook.AGENT_MESSAGE.test(prompt)) return '';
-    if (!BugInvestigatorHook.TRIGGERS.test(prompt)) return '';
-    return 'bug-investigator: this prompt looks like a bug, failure or correction. Load the bug-investigator skill: investigate with evidence, search cases/ first, and log the case with its prevention rule once solved.';
+    const lines = [];
+    if (BugInvestigatorHook.TRIGGERS.test(prompt)) {
+      lines.push('bug-investigator: this prompt looks like a bug, failure or correction. Load the bug-investigator skill: investigate with evidence, search cases/ first, and log the case with its prevention rule once solved.');
+    }
+    for (const pointer of BugInvestigatorHook.REFERENCE_POINTERS) {
+      if (pointer.pattern.test(prompt) && fs.existsSync(path.join(cwd, pointer.file))) lines.push(pointer.text);
+    }
+    return lines.join('\n');
   }
 }
 

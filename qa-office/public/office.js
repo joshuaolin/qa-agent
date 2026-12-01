@@ -89,6 +89,7 @@ const OUTFITS = {
   hr: { look: { shirt: '#e8eef5', pants: '#3a3f58' }, hat: 'lanyard', tag: '#ff9f7a' },
   barista: { look: { shirt: '#f4efe6', pants: '#3a2e2a' }, hat: 'barista', tag: '#c08a50' },
   receptionist: { look: { shirt: '#7d5ba6', pants: '#2f2a3a' }, hat: 'receptionist', tag: '#9fd6ff' },
+  janitor: { look: { shirt: '#5b7a99', pants: '#3a4152' }, hat: 'janitor', tag: '#e3b341' },
   robot: { look: {}, hat: null, tag: '#6ff3ff' }
 };
 
@@ -122,6 +123,11 @@ const AFTER_WORK = {
   stayUntilCloseMs: [5 * 60000, 30 * 60000],
   tiredLeadMs: 30000,
   replyDelayMs: 900
+};
+
+const STAFF = {
+  cleanStopMs: [10000, 22000],
+  socialShare: 0.35
 };
 
 const ROLE_IDLE = {
@@ -161,12 +167,13 @@ const DIALOG = {
   morningReply: ['MORNING!', 'HEY!', 'GOOD MORNING!'],
   welcome: { morning: 'GOOD MORNING!', later: 'WELCOME IN!' },
   seeYou: ['SEE YOU TOMORROW!', 'TAKE CARE!', 'GET HOME SAFE!'],
+  cleaning: [['WET FLOOR!'], ['MIND THE BUCKET'], ['ALMOST DONE HERE'], ['SPOTLESS!']],
   rounds: [['HOW ARE WE DOING?'], ['LOOKING GOOD, TEAM'], ['ANY BLOCKERS?'], ['NICE WORK!']]
 };
 
 const NAME_MODES = ['auto', 'all', 'off'];
 const VIEW_MODES = ['fit', 'wide'];
-const VIEW = { floorPadding: 6, minHeight: 420, belowFloor: 76, maxScale: 2.4 };
+const VIEW = { floorPadding: 6, minHeight: 420, belowFloor: 76, maxScale: 2.4, switchGain: 1.04 };
 const PIXEL_FONT = 'Silkscreen, "Cascadia Mono", Consolas, monospace';
 
 const SPRITES = {
@@ -274,6 +281,45 @@ class Pixel {
 }
 
 class Clock {
+  static MAX_SPEED = 120;
+
+  static fromLocation() {
+    const params = new URLSearchParams(window.location.search);
+    const match = /^(\d{1,2}):(\d{2})$/.exec(params.get('at') || '');
+    if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
+      return null;
+    }
+    const start = new Date();
+    start.setHours(Number(match[1]), Number(match[2]), 0, 0);
+    const speed = Number(params.get('speed') || 1);
+    return {
+      simStart: start.getTime(),
+      anchor: Date.now(),
+      speed: Number.isFinite(speed) && speed > 0 ? Math.min(speed, Clock.MAX_SPEED) : 1
+    };
+  }
+
+  static sim = Clock.fromLocation();
+
+  static nowMs() {
+    const sim = Clock.sim;
+    return sim ? sim.simStart + (Date.now() - sim.anchor) * sim.speed : Date.now();
+  }
+
+  static date() {
+    return new Date(Clock.nowMs());
+  }
+
+  static query() {
+    const sim = Clock.sim;
+    return sim ? `?simStart=${sim.simStart}&anchor=${sim.anchor}&speed=${sim.speed}` : '';
+  }
+
+  static label() {
+    const sim = Clock.sim;
+    return sim ? ` · SIM ×${sim.speed}` : '';
+  }
+
   static sameDay(a, b) {
     return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   }
@@ -284,7 +330,7 @@ class Clock {
     }
     const date = new Date(iso);
     const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    if (Clock.sameDay(date, new Date())) {
+    if (Clock.sameDay(date, Clock.date())) {
       return time;
     }
     return `${date.toLocaleDateString([], { weekday: 'short' })} ${time}`;
@@ -301,7 +347,7 @@ class Sky {
     if (Sky.forcedHour !== null && !Number.isNaN(Sky.forcedHour)) {
       return Sky.forcedHour;
     }
-    const now = new Date();
+    const now = Clock.date();
     return now.getHours() + now.getMinutes() / 60;
   }
 
@@ -361,26 +407,67 @@ class Layout {
   static HALL_W = 104;
   static WALK_LINE = 0.62;
   static DOOR_H = 44;
+  static DOOR_W = 44;
   static DOOR_FEET = 16;
   static ROOM_MIN_W = 460;
   static COFFEE_MIN_H = 470;
   static GAME_MIN_H = 400;
+  static ORIENTATIONS = ['vertical', 'horizontal'];
+  static ROW = { maxDeskRows: 2, aisle: 56, hallH: 150, walkLine: 0.8, coffeeW: 640, gameW: 640, socialMinH: 400, streetW: 48 };
 
-  static sizeOf(room) {
+  static sizeOf(room, orientation = 'vertical') {
     const { cellW, cellH } = Layout.DESK;
-    const cols = Math.max(2, Math.min(room.cols || Layout.DESK.cols, room.desks.length || 2));
+    const desks = room.desks.length || 2;
+    const wanted = orientation === 'horizontal' ? Math.ceil(desks / Layout.ROW.maxDeskRows) : (room.cols || Layout.DESK.cols);
+    const cols = Math.max(2, Math.min(wanted, desks));
     const rows = Math.max(1, Math.ceil(room.desks.length / cols));
-    return { cols, w: Math.max(Layout.ROOM_MIN_W, cols * cellW + 40), h: Layout.WALL + rows * cellH + 8 };
+    const aisle = orientation === 'horizontal' ? Layout.ROW.aisle : 0;
+    return { cols, aisle, w: Math.max(Layout.ROOM_MIN_W, cols * cellW + 40) + aisle, h: Layout.WALL + rows * cellH + 8 };
   }
 
   static inside(point, box, pad = 0) {
     return point.x >= box.x - pad && point.x <= box.x + box.w + pad && point.y >= box.y - pad && point.y <= box.y + box.h + pad;
   }
 
-  constructor(rooms) {
+  constructor(rooms, orientation = 'vertical') {
+    this.orientation = Layout.ORIENTATIONS.includes(orientation) ? orientation : 'vertical';
+    this.horizontal = this.orientation === 'horizontal';
+    if (this.horizontal) {
+      this.buildRows(rooms);
+    } else {
+      this.buildWings(rooms);
+    }
+    this.buildDoors();
+    this.buildCoffeeShop();
+    this.buildGameRoom();
+    this.slotById = new Map(this.slots.map((slot) => [slot.id, slot]));
+    this.buildStaffPosts();
+    const botRoom = this.rooms.find((room) => room.botName);
+    const dockIn = botRoom ? botRoom.box : this.game;
+    this.dock = this.horizontal
+      ? { x: dockIn.x + 40, y: dockIn.y + dockIn.h - 22 }
+      : { x: dockIn.x + dockIn.w - 40, y: dockIn.y + dockIn.h - 22 };
+    const hallMid = this.horizontal
+      ? { x: Math.round(this.hall.x + this.hall.w / 2), y: this.hallY }
+      : { x: this.hallX, y: Math.round(this.hall.y + this.hall.h / 2) };
+    this.roundStops = [
+      ...this.rooms.map((room) => ({ ...room.door.inside, roomId: room.id })),
+      { ...this.coffee.lobby, roomId: 'coffee' },
+      { ...this.game.lobby, roomId: 'game' },
+      { ...hallMid, roomId: 'hall' }
+    ];
+  }
+
+  finishRoom(room, box, side, sized) {
+    const deskArea = { x: box.x, y: box.y, w: box.w - sized.aisle, h: box.h };
+    const monitorSpot = { x: box.x + box.w - 44, y: box.y + Layout.WALL + 58 };
+    return { ...room, side, box, monitorSpot, aisleX: sized.aisle ? box.x + box.w - Math.round(sized.aisle / 2) : null, deskSpots: this.placeDesks(room, deskArea, sized.cols) };
+  }
+
+  buildWings(rooms) {
     const margin = Layout.MARGIN;
     const gap = Layout.WALL_GAP;
-    const sized = rooms.map((room) => ({ room, ...Layout.sizeOf(room) }));
+    const sized = rooms.map((room) => ({ room, ...Layout.sizeOf(room, 'vertical') }));
     const columns = [[], []];
     const heights = [0, 0];
     for (const entry of sized) {
@@ -398,7 +485,7 @@ class Layout {
     const stack = (entries, x, w, side) => {
       let y = margin;
       for (const entry of entries) {
-        placed.set(entry.room.id, { box: { x, y, w, h: entry.h }, side, cols: entry.cols });
+        placed.set(entry.room.id, { box: { x, y, w, h: entry.h }, side, entry });
         y += entry.h + gap;
       }
       return y;
@@ -406,57 +493,102 @@ class Layout {
     const leftBottom = stack(columns[0], leftX, this.leftW, 'left');
     const rightBottom = stack(columns[1], rightX, this.rightW, 'right');
     this.buildingBottom = Math.max(leftBottom + Layout.COFFEE_MIN_H, rightBottom + Layout.GAME_MIN_H);
+    this.buildingRight = rightX + this.rightW;
     this.coffee = { id: 'coffee', side: 'left', x: leftX, y: leftBottom, w: this.leftW, h: this.buildingBottom - leftBottom };
     this.game = { id: 'game', side: 'right', x: rightX, y: rightBottom, w: this.rightW, h: this.buildingBottom - rightBottom };
     this.hall = { x: hallX0, y: margin, w: Layout.HALL_W, h: this.buildingBottom - margin };
-    this.width = rightX + this.rightW + margin;
+    this.width = this.buildingRight + margin;
     this.height = this.buildingBottom + 48;
     this.rooms = rooms.map((room) => {
-      const { box, side, cols } = placed.get(room.id);
-      const monitorSpot = { x: box.x + box.w - 44, y: box.y + Layout.WALL + 58 };
-      return { ...room, side, box, monitorSpot, deskSpots: this.placeDesks(room, box, cols) };
+      const { box, side, entry } = placed.get(room.id);
+      return this.finishRoom(room, box, side, entry);
     });
-    this.buildDoors();
-    this.buildCoffeeShop();
-    this.buildGameRoom();
-    this.slotById = new Map(this.slots.map((slot) => [slot.id, slot]));
-    this.buildStaffPosts();
-    const botRoom = this.rooms.find((room) => room.botName);
-    this.dock = botRoom
-      ? { x: botRoom.box.x + botRoom.box.w - 40, y: botRoom.box.y + botRoom.box.h - 22 }
-      : { x: this.game.x + this.game.w - 40, y: this.game.y + this.game.h - 22 };
-    this.roundStops = [
-      ...this.rooms.map((room) => ({ ...room.door.inside, roomId: room.id })),
-      { ...this.coffee.lobby, roomId: 'coffee' },
-      { ...this.game.lobby, roomId: 'game' },
-      { x: this.hallX, y: Math.round(this.hall.y + this.hall.h / 2), roomId: 'hall' }
-    ];
   }
 
-  doorFor(id, box, side, y) {
-    const feet = Layout.DOOR_FEET;
-    const doorY = Math.round(y);
-    if (side === 'left') {
-      return { id, wallX: box.x + box.w, y: doorY, swing: 1, inside: { x: box.x + box.w - 24, y: doorY + feet }, outside: { x: this.hallX, y: doorY + feet } };
+  buildRows(rooms) {
+    const margin = Layout.MARGIN;
+    const gap = Layout.WALL_GAP;
+    const row = Layout.ROW;
+    const sized = rooms.map((room) => ({ room, ...Layout.sizeOf(room, 'horizontal') }));
+    const top = [];
+    const bottom = [{ social: 'coffee', w: row.coffeeW }, { social: 'game', w: row.gameW }];
+    const widthOf = (list) => list.reduce((sum, entry) => sum + entry.w + gap, 0);
+    for (const entry of sized) {
+      (widthOf(top) <= widthOf(bottom) ? top : bottom).push(entry);
     }
-    return { id, wallX: box.x - Layout.WALL_GAP, y: doorY, swing: -1, inside: { x: box.x + 24, y: doorY + feet }, outside: { x: this.hallX, y: doorY + feet } };
+    const topH = Math.max(Layout.WALL + Layout.DESK.cellH + 8, ...top.map((entry) => entry.h));
+    const bottomH = Math.max(row.socialMinH, ...bottom.filter((entry) => entry.room).map((entry) => entry.h));
+    const inner = Math.max(widthOf(top), widthOf(bottom)) - gap;
+    const hallY0 = margin + topH + gap;
+    const bottomY = hallY0 + row.hallH + gap;
+    this.buildingRight = margin + inner;
+    this.buildingBottom = bottomY + bottomH;
+    this.hall = { x: margin, y: hallY0, w: inner, h: row.hallH };
+    this.hallY = Math.round(hallY0 + row.hallH * row.walkLine);
+    this.hallX = null;
+    this.width = this.buildingRight + row.streetW + margin;
+    this.height = this.buildingBottom + margin;
+    const placed = new Map();
+    const lay = (list, y, h, side) => {
+      let x = margin;
+      list.forEach((entry, index) => {
+        const last = index === list.length - 1;
+        const w = last ? this.buildingRight - x : entry.w;
+        const box = { x, y, w, h };
+        if (entry.social) {
+          this[entry.social] = { id: entry.social, side, ...box };
+        } else {
+          placed.set(entry.room.id, { box, side, entry });
+        }
+        x += entry.w + gap;
+      });
+    };
+    lay(top, margin, topH, 'top');
+    lay(bottom, bottomY, bottomH, 'bottom');
+    this.rooms = rooms.map((room) => {
+      const { box, side, entry } = placed.get(room.id);
+      return this.finishRoom(room, box, side, entry);
+    });
+  }
+
+  doorFor(id, box, side, at) {
+    const feet = Layout.DOOR_FEET;
+    const spot = Math.round(at);
+    if (side === 'left') {
+      return { id, axis: 'v', wallX: box.x + box.w, y: spot, swing: 1, inside: { x: box.x + box.w - 24, y: spot + feet }, outside: { x: this.hallX, y: spot + feet } };
+    }
+    if (side === 'right') {
+      return { id, axis: 'v', wallX: box.x - Layout.WALL_GAP, y: spot, swing: -1, inside: { x: box.x + 24, y: spot + feet }, outside: { x: this.hallX, y: spot + feet } };
+    }
+    if (side === 'top') {
+      return { id, axis: 'h', edge: 'front', wallY: box.y + box.h, x: spot, inside: { x: spot, y: box.y + box.h - 20 }, outside: { x: spot, y: this.hallY } };
+    }
+    return { id, axis: 'h', edge: 'back', wallY: box.y, box, x: spot, inside: { x: spot, y: box.y + Layout.WALL + 16 }, outside: { x: spot, y: this.hallY } };
   }
 
   buildDoors() {
     for (const room of this.rooms) {
-      room.door = this.doorFor(room.id, room.box, room.side, room.box.y + Layout.WALL + (room.box.h - Layout.WALL) / 2);
+      const along = room.side === 'left' || room.side === 'right'
+        ? room.box.y + Layout.WALL + (room.box.h - Layout.WALL) / 2
+        : room.aisleX;
+      room.door = this.doorFor(room.id, room.box, room.side, along);
     }
-    for (const area of [this.coffee, this.game]) {
-      area.door = this.doorFor(area.id, area, area.side, area.y + Layout.WALL + 84);
-      const step = area.side === 'left' ? -46 : 46;
-      area.lobby = { x: area.door.inside.x + step, y: area.door.inside.y + 10 };
-    }
-    this.entrance = {
-      x: this.hall.x,
-      w: this.hall.w,
-      inside: { x: this.hallX, y: this.buildingBottom - 18 },
-      outside: { x: this.hallX, y: this.buildingBottom + 30 }
+    const socialDoorAt = {
+      coffee: this.horizontal ? this.coffee.x + this.coffee.w - 44 : this.coffee.y + Layout.WALL + 84,
+      game: this.horizontal ? this.game.x + 214 : this.game.y + Layout.WALL + 84
     };
+    for (const area of [this.coffee, this.game]) {
+      area.door = this.doorFor(area.id, area, area.side, socialDoorAt[area.id]);
+      if (area.door.axis === 'v') {
+        const step = area.side === 'left' ? -46 : 46;
+        area.lobby = { x: area.door.inside.x + step, y: area.door.inside.y + 10 };
+      } else {
+        area.lobby = { x: area.door.inside.x, y: area.door.inside.y + 30 };
+      }
+    }
+    this.entrance = this.horizontal
+      ? { axis: 'v', x: this.buildingRight, y: this.hall.y, h: this.hall.h, inside: { x: this.buildingRight - 18, y: this.hallY }, outside: { x: this.buildingRight + 30, y: this.hallY } }
+      : { axis: 'h', x: this.hall.x, w: this.hall.w, inside: { x: this.hallX, y: this.buildingBottom - 18 }, outside: { x: this.hallX, y: this.buildingBottom + 30 } };
     this.exitPoint = this.entrance.outside;
     this.doors = [...this.rooms.map((room) => room.door), this.coffee.door, this.game.door];
     this.areas = [
@@ -470,16 +602,16 @@ class Layout {
     const { x: x0, y: y0, w } = this.coffee;
     const floorTop = y0 + Layout.WALL;
     const at = (x, y) => ({ x: Math.round(x), y: Math.round(y) });
+    const oneRow = w >= 620;
     this.counterY = floorTop + 4;
     this.counter = { x: x0 + 16, y: this.counterY, w: 250 };
     this.windowBar = { x: x0 + 300, y: floorTop + 2, w: Math.min(150, w - 360), h: 10 };
     const tableRow1 = this.counterY + 150;
     const tableRow2 = tableRow1 + 120;
-    this.cafeTables = [
-      { id: 'table-1', x: x0 + 96, y: tableRow1 },
-      { id: 'table-2', x: x0 + 256, y: tableRow1 + 8 },
-      { id: 'table-3', x: x0 + 176, y: tableRow2 }
-    ].map((table) => ({ ...table, w: 52, h: 26, left: table.x - 26, top: table.y - 13 }));
+    const spots = oneRow
+      ? [[x0 + 96, tableRow1], [x0 + 256, tableRow1 + 8], [x0 + 416, tableRow1]]
+      : [[x0 + 96, tableRow1], [x0 + 256, tableRow1 + 8], [x0 + 176, tableRow2]];
+    this.cafeTables = spots.map(([x, y], i) => ({ id: `table-${i + 1}`, x, y, w: 52, h: 26, left: x - 26, top: y - 13 }));
     this.cooler = { x: x0 + w - 44, y: tableRow1 - 10, w: 22, h: 44 };
     const barSeats = [0.3, 0.75].map((share, i) => ({
       id: `bar-${i + 1}`, kind: 'bar', group: 'bar', script: 'table', point: at(this.windowBar.x + this.windowBar.w * share, floorTop + 40), pose: 'sitBack', items: [null]
@@ -497,8 +629,9 @@ class Layout {
       { id: 'chat-2', kind: 'chat', group: 'chat', script: 'chat', point: at(this.cooler.x - 8, this.cooler.y + 74), pose: 'standFront', items: ['mug', null], partner: 'chat-1' },
       { id: 'chat-3', kind: 'chat', group: 'chat', script: 'chat', point: at(this.cooler.x - 70, this.cooler.y + 100), pose: 'standBack', items: [null], partner: 'chat-1' }
     ];
-    const wanderTop = tableRow2 + 60;
-    this.coffee.wander = { x: x0 + 40, y: wanderTop, w: w - 80, h: Math.max(20, this.buildingBottom - 30 - wanderTop) };
+    const bottom = this.coffee.y + this.coffee.h;
+    const wanderTop = Math.min((oneRow ? tableRow1 : tableRow2) + 60, bottom - 50);
+    this.coffee.wander = { x: x0 + 40, y: wanderTop, w: w - 80, h: Math.max(20, bottom - 30 - wanderTop) };
   }
 
   buildGameRoom() {
@@ -531,15 +664,18 @@ class Layout {
       ...this.beanbags.map((bag, i) => ({ id: `beanbag-${i + 1}`, kind: 'beanbag', group: 'beanbag', script: 'couch', point: at(bag.x, bag.y), pose: 'sitFront', items: ['handheld', 'book', 'phone'] }))
     ];
     this.slots = [...this.coffeeSlots, ...this.gameSlots];
-    const wanderTop = row + 90;
-    this.game.wander = { x: g0 + 40, y: wanderTop, w: w - 80, h: Math.max(20, this.buildingBottom - 26 - wanderTop) };
+    const bottom = this.game.y + this.game.h;
+    const wanderTop = Math.min(row + 90, bottom - 40);
+    this.game.wander = { x: g0 + 40, y: wanderTop, w: w - 80, h: Math.max(20, bottom - 26 - wanderTop) };
   }
 
   buildStaffPosts() {
-    const { hall, counter, counterY, buildingBottom } = this;
+    const { hall, counter, counterY, buildingBottom, buildingRight } = this;
     const counterRight = counter.x + counter.w + 4;
     const counterGap = counterRight + 22;
-    this.reception = { x: hall.x + 4, y: buildingBottom - 132, w: 40, h: 28 };
+    this.reception = this.horizontal
+      ? { x: buildingRight - 260, y: hall.y + 56, w: 40, h: 28 }
+      : { x: hall.x + 4, y: buildingBottom - 132, w: 40, h: 28 };
     const desk = this.reception;
     this.posts = {
       barista: { x: counter.x + 160, y: counterY + 6 },
@@ -551,7 +687,7 @@ class Layout {
         via: [{ x: counterGap, y: counterY + 6 }, { x: counterGap, y: counterY + 50 }]
       },
       {
-        area: { x: hall.x, y: desk.y - 34, w: desk.w + 14, h: 34 },
+        area: { x: desk.x - 4, y: desk.y - 34, w: desk.w + 18, h: 34 },
         via: [{ x: desk.x + desk.w + 22, y: desk.y - 2 }, { x: desk.x + desk.w + 22, y: desk.y + desk.h + 16 }]
       }
     ];
@@ -561,11 +697,15 @@ class Layout {
     return this.backstage.find(({ area }) => Layout.inside(point, area)) || null;
   }
 
+  isOutside(point) {
+    return this.horizontal ? point.x > this.buildingRight : point.y > this.buildingBottom;
+  }
+
   regionOf(point) {
-    if (point.y > this.buildingBottom) {
+    if (this.isOutside(point)) {
       return 'out';
     }
-    if (point.x >= this.hall.x && point.x <= this.hall.x + this.hall.w) {
+    if (Layout.inside(point, this.hall)) {
       return 'hall';
     }
     const area = this.areas.find((candidate) => Layout.inside(point, candidate.box, Layout.WALL_GAP / 2));
@@ -629,6 +769,12 @@ class Layout {
   }
 
   meetPoint(order) {
+    if (this.horizontal) {
+      return {
+        x: this.buildingRight - 44 - Math.floor(order / 2) * 26,
+        y: this.hallY + (order % 2 === 0 ? -10 : 14)
+      };
+    }
     return {
       x: this.hallX + (order % 2 === 0 ? -6 : 20),
       y: this.buildingBottom - 50 - Math.floor(order / 2) * 26
@@ -671,15 +817,24 @@ class Layout {
     return this.rooms.flatMap((room) => room.deskSpots);
   }
 
+  static union(boxes) {
+    const left = Math.min(...boxes.map((box) => box.x));
+    const top = Math.min(...boxes.map((box) => box.y));
+    const right = Math.max(...boxes.map((box) => box.x + box.w));
+    const bottom = Math.max(...boxes.map((box) => box.y + box.h));
+    return { x: left, y: top, w: right - left, h: bottom - top };
+  }
+
   focusBox(id) {
+    const whole = { x: 0, y: 0, w: this.width, h: this.height };
     if (!id) {
-      return { x: 0, y: 0, w: this.width, h: this.height };
+      return whole;
     }
     const target = id === 'social'
-      ? { x: this.coffee.x, y: Math.min(this.coffee.y, this.game.y), w: this.game.x + this.game.w - this.coffee.x, h: this.buildingBottom - Math.min(this.coffee.y, this.game.y) }
+      ? Layout.union([this.coffee, this.game])
       : (this.rooms.find((room) => room.id === id) || {}).box;
     if (!target) {
-      return { x: 0, y: 0, w: this.width, h: this.height };
+      return whole;
     }
     const pad = 14;
     return { x: Math.max(0, target.x - pad), y: Math.max(0, target.y - pad), w: Math.min(this.width, target.w + pad * 2), h: Math.min(this.height, target.h + pad * 2) };
@@ -1058,6 +1213,15 @@ class Painter {
       }
       return;
     }
+    if (hat === 'janitor') {
+      this.outlineRect(x - 15, top - 3, 30, 11, '#e3b341');
+      this.rect(x - 13, top - 1, 26, 2, '#f2d37a');
+      if (facing === 'front') {
+        this.rect(x - 15, top + 6, 30, 4, '#b8892a');
+        this.rect(x - 9, chest + 2, 18, 3, '#e3b341');
+      }
+      return;
+    }
     if (hat === 'receptionist') {
       this.rect(x - 16, top - 1, 32, 3, INK);
       this.outlineRect(x - 20, top + 10, 6, 9, '#9fd6ff');
@@ -1104,12 +1268,13 @@ class Painter {
     if (room.style === 'executive') {
       this.executiveSuite(room);
     }
+    const right = box.x + box.w - (room.door && room.door.edge === 'back' ? Layout.ROW.aisle : 0);
     if (room.botName) {
-      this.statusPanel(box.x + box.w - 88, box.y + 10, t);
+      this.statusPanel(right - 88, box.y + 10, t);
     } else if (room.crew === 'roles') {
-      this.roleBoard(box.x + box.w - 136, box.y + 8, room);
+      this.roleBoard(right - 136, box.y + 8, room);
     } else {
-      this.whiteboard(box.x + box.w - 138, box.y + 6, Hud.counts(room));
+      this.whiteboard(right - 138, box.y + 6, Hud.counts(room));
     }
     this.frameAround(box);
   }
@@ -1256,7 +1421,8 @@ class Painter {
     const size = spot.crew === 'roles' || this.textWidth(code, 16) + 12 > spot.labelMax ? 8 : 16;
     const codeW = this.textWidth(code, size) + 12;
     const labelY = y + 76;
-    const time = Clock.short(desk.finishedAt || desk.startedAt);
+    const stamp = Clock.short(desk.finishedAt || desk.startedAt);
+    const time = spot.crew === 'roles' && desk.name && desk.name !== code ? `${desk.name} · ${stamp}` : stamp;
     const timeW = this.textWidth(time, 8) + 8;
     this.rect(cx - codeW / 2, labelY - 9, codeW, 18, PALETTE.labelBg);
     this.rect(cx - codeW / 2, labelY + 7, codeW, 2, STATUS_COLOR[desk.status] || STATUS_COLOR.NONE);
@@ -1277,7 +1443,7 @@ class Painter {
     const floor = { x: box.x, y: box.y + Layout.WALL, w: box.w, h: box.h - Layout.WALL };
     this.smoothFloor(floor, PALETTE.floorCafe, PALETTE.floorCafeLine, { tile: 24, horizontalOnly: true });
     this.wall(box, PALETTE.wallCafeModern, PALETTE.neon);
-    this.plaque('COFFEE SHOP', box.x + 14, box.y + 16, '#c08a50');
+    this.plaque('COFFEE AREA', box.x + 14, box.y + 16, '#c08a50');
     const menuX = layout.counter.x + 150;
     this.rect(menuX, box.y + 8, 96, 44, PALETTE.edge);
     this.rect(menuX + 3, box.y + 11, 90, 38, PALETTE.chalk);
@@ -1289,10 +1455,11 @@ class Painter {
     this.rect(bar.x - 4, bar.y, bar.w + 8, bar.h, PALETTE.edge);
     this.rect(bar.x - 3, bar.y + 1, bar.w + 6, 4, '#a57b52');
     const flicker = Math.sin(t / 90) > -0.95 ? 1 : 0.4;
+    const neonX = box.door && box.door.edge === 'back' ? bar.x + bar.w + 36 : box.x + box.w - 32;
     this.ctx.globalAlpha = flicker;
-    this.text('OPEN', box.x + box.w - 32, box.y + 30, { size: 16, color: PALETTE.neon });
+    this.text('OPEN', neonX, box.y + 30, { size: 16, color: PALETTE.neon });
     this.ctx.globalAlpha = 1;
-    this.glow(box.x + box.w - 32, box.y + 30, 36, PALETTE.neon, 0.35 * flicker);
+    this.glow(neonX, box.y + 30, 36, PALETTE.neon, 0.35 * flicker);
     for (const slot of layout.slots.filter((candidate) => candidate.kind === 'bar')) {
       this.stool({ x: slot.point.x, y: slot.point.y + 2 });
     }
@@ -1311,7 +1478,7 @@ class Painter {
     this.smoothFloor(floor, '#3a3550', 'rgba(255,255,255,0.03)', { tile: 48 });
     this.rect(layout.couch.x - 120, layout.couch.y - 70, 240, 96, 'rgba(255,122,182,0.07)');
     this.wall(box, '#262338', '#6ff3ff');
-    this.plaque('GAME ROOM', box.x + 14, box.y + 16, '#6ff3ff');
+    this.plaque('GAMING ROOM', box.x + 14, box.y + 16, '#6ff3ff');
     this.tvScreen(layout.tv, t);
     const stand = { x: layout.tv.x + 14, y: box.y + Layout.WALL + 2, w: layout.tv.w - 28, h: 14 };
     this.rect(stand.x, stand.y, stand.w, stand.h, PALETTE.edge);
@@ -1419,6 +1586,10 @@ class Painter {
   }
 
   hallway(layout, sky, t) {
+    if (layout.horizontal) {
+      this.corridor(layout);
+      return;
+    }
     const { hall, hallX } = layout;
     const floorTop = hall.y + Layout.WALL;
     this.rect(hall.x, floorTop, hall.w, hall.h - Layout.WALL, PALETTE.floorHall);
@@ -1430,6 +1601,21 @@ class Painter {
     this.text('QA OFFICE', hall.x + hall.w / 2, hall.y + 28, { size: 8, color: '#f4f6fa' });
     for (let ly = floorTop + 70; ly < hall.y + hall.h - 160; ly += 200) {
       this.glow(hallX, ly, 50, '#fff2c8', 0.25);
+    }
+    this.frameAround(hall);
+  }
+
+  corridor(layout) {
+    const { hall, hallY } = layout;
+    this.rect(hall.x, hall.y, hall.w, hall.h, PALETTE.floorHall);
+    this.rect(hall.x, hall.y, hall.w, 3, 'rgba(40,48,64,0.18)');
+    this.rect(hall.x, hallY - 18, hall.w, 36, PALETTE.runner);
+    this.rect(hall.x, hallY - 18, hall.w, 2, PALETTE.runnerEdge);
+    this.rect(hall.x, hallY + 16, hall.w, 2, PALETTE.runnerEdge);
+    this.rect(hall.x + 20, hall.y + 14, 90, 24, PALETTE.sign);
+    this.text('QA OFFICE', hall.x + 65, hall.y + 26, { size: 8, color: '#f4f6fa' });
+    for (let lx = hall.x + 160; lx < hall.x + hall.w - 120; lx += 260) {
+      this.glow(lx, hallY - 30, 60, '#fff2c8', 0.22);
     }
     this.frameAround(hall);
   }
@@ -1446,7 +1632,39 @@ class Painter {
     this.rect(x + w - 11, y - 5, 6, 4, '#9fd6ff');
   }
 
+  flatDoor(door, open) {
+    const half = Layout.DOOR_W / 2;
+    const left = door.x - half;
+    if (door.edge === 'back') {
+      const { box } = door;
+      const top = box.y + 14;
+      const h = Layout.WALL - 14;
+      this.rect(left - 3, top - 3, Layout.DOOR_W + 6, h + 3, PALETTE.edge);
+      this.rect(left, top, Layout.DOOR_W, h, open ? PALETTE.floorHall : '#9c6f4a');
+      if (!open) {
+        this.rect(left + 3, top + 4, Layout.DOOR_W - 6, 2, '#bb8a5f');
+        this.rect(left + Layout.DOOR_W - 8, top + h / 2, 3, 4, '#f2c14e');
+      }
+      this.rect(left - 3, box.y - Layout.WALL_GAP, Layout.DOOR_W + 6, Layout.WALL_GAP, PALETTE.floorHall);
+      return;
+    }
+    const y = door.wallY;
+    this.rect(left - 3, y - 4, 3, Layout.WALL_GAP + 8, INK);
+    this.rect(left + Layout.DOOR_W, y - 4, 3, Layout.WALL_GAP + 8, INK);
+    if (open) {
+      this.rect(left, y - 4, Layout.DOOR_W, Layout.WALL_GAP + 8, '#b8946a');
+      this.outlineRect(left - 2, y + Layout.WALL_GAP, 6, 28, '#9c6f4a');
+      return;
+    }
+    this.outlineRect(left, y - 4, Layout.DOOR_W, Layout.WALL_GAP + 8, '#9c6f4a');
+    this.rect(left + Layout.DOOR_W / 2, y, 4, 2, '#f2c14e');
+  }
+
   sideDoor(layout, door, open) {
+    if (door.axis === 'h') {
+      this.flatDoor(door, open);
+      return;
+    }
     const top = door.y - Layout.DOOR_H / 2;
     const x = door.wallX - 4;
     const w = Layout.WALL_GAP + 8;
@@ -1463,7 +1681,31 @@ class Painter {
     this.rect(door.swing > 0 ? x + w - 4 : x + 2, top + Layout.DOOR_H / 2, 2, 4, '#f2c14e');
   }
 
+  sideEntrance(layout, open) {
+    const { entrance, buildingRight } = layout;
+    const x = buildingRight;
+    const y = entrance.y;
+    const h = entrance.h;
+    this.rect(x + 4, Layout.MARGIN - 4, Layout.ROW.streetW - 8, layout.height - Layout.MARGIN * 2 + 8, '#4b505c');
+    this.rect(x + 4, Layout.MARGIN - 4, 2, layout.height - Layout.MARGIN * 2 + 8, '#5d6370');
+    this.rect(x - 4, y - 6, 8, h + 12, INK);
+    const slide = open ? 18 : 0;
+    this.outlineRect(x - 3, y - slide, 7, h / 2, '#9fd6ff');
+    this.outlineRect(x - 3, y + h / 2 + slide, 7, h / 2, '#9fd6ff');
+    if (open) {
+      this.rect(x - 1, y + h / 2 - slide + 2, 3, slide * 2 - 4, '#2a2238');
+    }
+    this.rect(x - 22, entrance.inside.y - 26, 14, 52, '#7d5ba6');
+    this.outlineRect(x - 40, y + 4, 32, 12, '#1f3b2a');
+    this.text('EXIT', x - 24, y + 10, { size: 8, color: '#7ee787' });
+    this.glow(x - 24, y + 10, 22, '#7ee787', 0.35);
+  }
+
   entrance(layout, open, t) {
+    if (layout.horizontal) {
+      this.sideEntrance(layout, open);
+      return;
+    }
     const { entrance, buildingBottom } = layout;
     const x = entrance.x;
     const w = entrance.w;
@@ -1595,6 +1837,16 @@ class Painter {
       this.rect(mugX + 10, mugY + 3, 2, 4, INK);
       const rise = Math.floor(t / 220) % 4;
       this.rect(mugX + 4 + (rise % 2) * 2, mugY - 4 - rise * 2, 2, 2, 'rgba(255,255,255,0.65)');
+      return;
+    }
+    if (item === 'mop') {
+      const sweep = worker.arrived ? Math.round(Math.sin(t / 260) * 6) : 0;
+      this.rect(x + 14, bodyY - 26, 2, 30, '#8a5a38');
+      this.rect(x + 8 + sweep, bodyY + 2, 16, 4, '#d9d4cc');
+      this.rect(x + 9 + sweep, bodyY + 6, 14, 2, '#b8b2a8');
+      if (worker.arrived) {
+        this.oval(x + 16, bodyY + 12, 18, 4, 'rgba(159,214,255,0.35)');
+      }
       return;
     }
     if (item === 'laptop') {
@@ -1919,7 +2171,7 @@ class Hud {
 
   socialCard(social, focus) {
     const total = social.coffee + social.game;
-    const line = total ? `${social.coffee} in the coffee shop · ${social.game} in the game room` : 'Empty right now';
+    const line = total ? `${social.coffee} in the coffee area · ${social.game} in the gaming room` : 'Empty right now';
     return Hud.article('social', total ? 'good' : 'quiet', 'Coffee & Games', line, `<span class="dim">${total} taking a break</span>`, focus);
   }
 
@@ -1944,9 +2196,35 @@ class Hud {
       desk.attempt ? `Attempt ${desk.attempt}` : '',
       `Started ${Clock.short(desk.startedAt)}${desk.finishedAt ? ` · finished ${Clock.short(desk.finishedAt)}` : ''}`,
       desk.status === 'STALE' ? 'This run never wrote a result.' : '',
-      desk.remarks ? `<span class="remarks">${Hud.escape(desk.remarks)}</span>` : ''
+      desk.remarks ? `<span class="remarks">${Hud.escape(desk.remarks)}</span>` : '',
+      Hud.history(desk.history),
+      `<span class="dim">${Hud.troubled(desk) ? 'click: ask Claude why · ' : ''}shift+click: open ${desk.evidence ? 'the failure screenshot' : 'the run folder'}</span>`
     ];
     return rows.filter(Boolean).join('<br>');
+  }
+
+  static troubled(desk) {
+    return desk.status === 'FAIL' || desk.status === 'STALE';
+  }
+
+  static history(days = []) {
+    if (!days.length) {
+      return '';
+    }
+    const marks = days.slice(-7).map(({ day, status }) => `<i class="hist ${String(status).toLowerCase()}" title="${Hud.escape(day)} ${Hud.escape(status)}"></i>`).join('');
+    return `Last ${Math.min(days.length, 7)} days ${marks}`;
+  }
+
+  static askText(spot, roomTitle) {
+    const { desk } = spot;
+    return [
+      `Why did ${desk.code}${desk.site ? ` (${desk.site})` : ''} ${desk.status === 'STALE' ? 'hang with no result' : 'fail'} in ${roomTitle}?`,
+      desk.stepReached ? `Step: ${desk.stepReached}` : '',
+      desk.attempt ? `Attempt: ${desk.attempt}` : '',
+      desk.remarks ? `Remarks: ${desk.remarks}` : '',
+      desk.folder ? `Run folder: ${desk.folder}` : '',
+      "Investigate with evidence, don't guess. Say whether it's an app, data, environment or test issue."
+    ].filter(Boolean).join('\n');
   }
 }
 
@@ -2093,7 +2371,7 @@ class Dialog {
 
 class AfterWork {
   static dayKey() {
-    const today = new Date();
+    const today = Clock.date();
     return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
   }
 
@@ -2167,6 +2445,61 @@ class AfterWork {
   }
 }
 
+class OfficeNotifier {
+  static TONES = { fail: [660, 440], done: [523, 784], ask: [784, 784] };
+
+  constructor() {
+    this.audio = null;
+    window.addEventListener('pointerdown', () => this.prepare(), { once: true });
+  }
+
+  prepare() {
+    try {
+      this.audio = this.audio || new (window.AudioContext || window.webkitAudioContext)();
+    } catch (error) {
+      this.audio = null;
+    }
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => null);
+    }
+  }
+
+  beep(kind) {
+    if (!this.audio) {
+      return;
+    }
+    const tones = OfficeNotifier.TONES[kind] || OfficeNotifier.TONES.done;
+    tones.forEach((frequency, index) => {
+      const oscillator = this.audio.createOscillator();
+      const gain = this.audio.createGain();
+      const start = this.audio.currentTime + index * 0.16;
+      oscillator.type = 'square';
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.06, start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
+      oscillator.connect(gain).connect(this.audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.15);
+    });
+  }
+
+  notify(kind, title, body = '') {
+    this.beep(kind);
+    if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') {
+      return;
+    }
+    try {
+      const note = new Notification(title, { body, tag: `qa-office-${kind}-${title}`, silent: true });
+      note.onclick = () => {
+        window.focus();
+        note.close();
+      };
+    } catch (error) {
+      return;
+    }
+  }
+}
+
 class Office {
   constructor({ canvas, hud, tip, floor }) {
     this.canvas = canvas;
@@ -2194,6 +2527,7 @@ class Office {
     this.namesMode = Office.saved('qa-office-names', NAME_MODES, 'auto');
     this.viewMode = Office.saved('qa-office-view', VIEW_MODES, 'fit');
     this.focus = null;
+    this.orientation = 'vertical';
     this.camera = { x: 0, y: 0, w: 1, h: 1 };
     this.snapshot = null;
     canvas.addEventListener('mousemove', (event) => this.onHover(event));
@@ -2206,11 +2540,56 @@ class Office {
       }
     });
     window.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.focus) {
+      if (event.key === 'Escape' && this.focus && !['TEXTAREA', 'INPUT'].includes(event.target.tagName)) {
         this.toggleFocus(this.focus);
       }
     });
     window.addEventListener('resize', () => this.resize(true));
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => this.resize(false)).observe(floor);
+    }
+  }
+
+  space() {
+    const width = this.floor.clientWidth - VIEW.floorPadding * 2;
+    const height = Math.max(VIEW.minHeight, window.innerHeight - this.floor.offsetTop - VIEW.belowFloor);
+    return { width, height };
+  }
+
+  static fitScale(layout, space) {
+    return Math.min(space.width / layout.width, space.height / layout.height);
+  }
+
+  bestOrientation(rooms) {
+    const space = this.space();
+    const scores = Layout.ORIENTATIONS.map((orientation) => ({ orientation, scale: Office.fitScale(new Layout(rooms, orientation), space) }));
+    const current = scores.find((score) => score.orientation === this.orientation) || scores[0];
+    const best = scores.reduce((a, b) => (b.scale > a.scale ? b : a));
+    return best.scale > current.scale * VIEW.switchGain ? best.orientation : current.orientation;
+  }
+
+  relayout() {
+    if (!this.snapshot) {
+      return false;
+    }
+    const orientation = this.bestOrientation(this.snapshot.rooms);
+    if (orientation === this.orientation) {
+      return false;
+    }
+    this.orientation = orientation;
+    Worker.router = null;
+    this.layout = new Layout(this.snapshot.rooms, this.orientation);
+    Worker.router = this.layout;
+    for (const worker of this.workers.values()) {
+      worker.x = null;
+      worker.y = null;
+      worker.goal = null;
+      worker.path = [];
+    }
+    this.hangout = new Hangout();
+    this.rounds.clear();
+    this.botStops.clear();
+    return true;
   }
 
   static saved(key, allowed, fallback) {
@@ -2271,6 +2650,18 @@ class Office {
     if (!this.layout) {
       return;
     }
+    const spot = this.hovered;
+    if (spot && spot.crew !== 'roles') {
+      const room = this.layout.rooms.find((candidate) => candidate.id === spot.roomId);
+      if (event.shiftKey) {
+        window.dispatchEvent(new CustomEvent('qa-office-open', { detail: { room: spot.roomId, label: spot.desk.label, what: spot.desk.evidence ? 'evidence' : 'folder' } }));
+        return;
+      }
+      if (Hud.troubled(spot.desk)) {
+        window.dispatchEvent(new CustomEvent('qa-office-ask', { detail: { text: Hud.askText(spot, room ? room.title : spot.roomId) } }));
+        return;
+      }
+    }
     if (this.focus) {
       this.toggleFocus(this.focus);
       return;
@@ -2307,16 +2698,38 @@ class Office {
     return worker.alwaysTag || (worker.isBot && worker.mood !== 'sleep');
   }
 
+  watchFailures(snapshot) {
+    const seen = new Map();
+    for (const room of snapshot.rooms) {
+      if (room.crew === 'roles') {
+        continue;
+      }
+      for (const desk of room.desks) {
+        const key = `${room.id}:${desk.label}`;
+        seen.set(key, desk.status);
+        const before = this.statuses ? this.statuses.get(key) : 'FAIL';
+        if (desk.status === 'FAIL' && before && before !== 'FAIL') {
+          window.officeNotifier.notify('fail', `${room.title}: ${desk.code} FAILED`, desk.remarks || desk.stepReached || '');
+        }
+      }
+    }
+    this.statuses = seen;
+  }
+
   accept(snapshot) {
     Worker.router = null;
     this.staff = snapshot.staff || null;
-    this.layout = new Layout(snapshot.rooms);
+    this.layout = new Layout(snapshot.rooms, this.orientation);
     Worker.router = this.layout;
     this.snapshot = snapshot;
+    if (this.relayout()) {
+      this.size = '';
+    }
     if (this.focus && this.focus !== 'social' && !this.layout.rooms.some((room) => room.id === this.focus)) {
       this.focus = null;
     }
     this.syncWorkers();
+    this.watchFailures(snapshot);
     this.hud.render(snapshot, this.focus, this.socialCounts());
     this.resize(false);
     if (this.hovered) {
@@ -2377,10 +2790,12 @@ class Office {
     if (!this.layout) {
       return;
     }
+    if (this.relayout()) {
+      force = true;
+    }
     const camera = this.layout.focusBox(this.focus);
-    const roomForWidth = this.floor.clientWidth - VIEW.floorPadding * 2;
-    const roomForHeight = Math.max(VIEW.minHeight, window.innerHeight - this.floor.offsetTop - VIEW.belowFloor);
-    const signature = `${this.layout.width}x${this.layout.height}x${roomForWidth}x${roomForHeight}x${window.devicePixelRatio}x${this.viewMode}x${this.focus}`;
+    const { width: roomForWidth, height: roomForHeight } = this.space();
+    const signature = `${this.layout.width}x${this.layout.height}x${roomForWidth}x${roomForHeight}x${window.devicePixelRatio}x${this.viewMode}x${this.focus}x${this.orientation}`;
     if (!force && signature === this.size) {
       return;
     }
@@ -2436,19 +2851,43 @@ class Office {
     bot.goTo(staffed ? room.monitorSpot : this.layout.dock, 'standby', now);
   }
 
+  clean(worker, now) {
+    let round = this.rounds.get(worker.id);
+    const stops = this.layout.roundStops;
+    if (!round) {
+      round = { point: stops[Pixel.hash(worker.id) % stops.length], until: 0 };
+      this.rounds.set(worker.id, round);
+    }
+    if (worker.arrived && worker.mood === 'cleaning') {
+      if (!round.until) {
+        round.until = now + Hangout.between(STAFF.cleanStopMs);
+      } else if (now > round.until) {
+        round.point = Math.random() < STAFF.socialShare ? this.layout.wanderPoint() : Hangout.any(stops);
+        round.until = 0;
+      }
+    }
+    worker.setActivity({ pose: 'standFront', item: 'mop' });
+    worker.goTo(round.point, 'cleaning', now);
+  }
+
   planStaff(now) {
     if (!this.staff) {
       return;
     }
-    const wall = Date.now();
+    const wall = Clock.nowMs();
     this.staff.members.forEach((member, index) => {
       const worker = this.workers.get(`staff:${member.id}`);
       const post = this.layout.posts[member.post];
-      if (!this.staff.open || !post) {
+      const roams = member.post === 'janitor';
+      if (!member.onDuty || (!post && !roams)) {
         this.leave(worker, now);
         return;
       }
       if (!this.arrive(worker, now, index)) {
+        return;
+      }
+      if (roams) {
+        this.clean(worker, now);
         return;
       }
       const busyHands = Math.floor((wall + Pixel.hash(member.id)) / 9000) % 3 === 0;
@@ -2508,20 +2947,26 @@ class Office {
   }
 
   planPerDesk(room, now) {
-    const wall = Date.now();
+    const wall = Clock.nowMs();
     const officeOpen = !room.workday || room.workday.open;
     const plans = AfterWork.plans(room);
+    const cycling = Boolean(room.pulse && room.pulse.state === 'working');
+    const afterRunMs = (room.deskAfterRunMinutes || 0) * 60000;
     for (const [index, spot] of room.deskSpots.entries()) {
       const worker = this.workers.get(spot.key);
       worker.tired = false;
       worker.group = null;
-      if (spot.desk.status === 'RUNNING' || spot.desk.status === 'FAIL') {
+      const { status } = spot.desk;
+      const finished = Date.parse(spot.desk.finishedAt || spot.desk.startedAt) || 0;
+      const reviewing = afterRunMs > 0 && wall - finished >= 0 && wall - finished < afterRunMs;
+      if (status === 'RUNNING' || status === 'FAIL' || (officeOpen && (cycling || reviewing))) {
         if (!this.arrive(worker, now, index)) {
           continue;
         }
         this.hangout.release(worker);
         worker.setActivity();
-        worker.goTo(spot.seat, spot.desk.status === 'RUNNING' ? 'typing' : 'alert', now, spot.key);
+        const mood = status === 'FAIL' ? 'alert' : (status === 'RUNNING' || cycling ? 'typing' : 'reading');
+        worker.goTo(spot.seat, mood, now, spot.key);
         continue;
       }
       const notInYet = spot.desk.arrivesAt && wall < Date.parse(spot.desk.arrivesAt);
@@ -2583,7 +3028,7 @@ class Office {
     worker.home = false;
     worker.wavedBye = false;
     worker.placeAt(this.layout.exitPoint);
-    const morning = new Date().getHours() < 11;
+    const morning = Clock.date().getHours() < 11;
     const receptionist = this.onDuty('reception');
     if (receptionist && receptionist !== worker) {
       receptionist.greet(morning ? DIALOG.welcome.morning : DIALOG.welcome.later, now);
@@ -2678,6 +3123,9 @@ class Office {
       if (worker.mood === 'rounds' && worker.arrived) {
         speak(`rounds:${worker.id}`, [worker], DIALOG.rounds, { cooldownMs: [20000, 40000], firstDelayMs: 800 });
       }
+      if (worker.mood === 'cleaning' && worker.arrived) {
+        speak(`clean:${worker.id}`, [worker], DIALOG.cleaning, { cooldownMs: [30000, 60000], firstDelayMs: 1500 });
+      }
       const nearDoor = Math.hypot(worker.x - this.layout.entrance.inside.x, worker.y - this.layout.entrance.inside.y) < 70;
       if (receptionist && worker !== receptionist && worker.mood === 'leaving' && worker.moving && nearDoor && !worker.wavedBye) {
         worker.wavedBye = true;
@@ -2753,7 +3201,9 @@ class Office {
     }
     painter.coffeeShop(layout, sky, now);
     painter.gameRoom(layout, sky, now);
-    painter.dock(layout);
+    if (layout.rooms.some((room) => room.botName)) {
+      painter.dock(layout);
+    }
     painter.hallway(layout, sky, now);
     const openDoors = this.openDoors(workers);
     for (const door of layout.doors) {
@@ -2848,12 +3298,12 @@ class Feed {
   }
 
   start() {
-    const source = new EventSource('/events');
+    const source = new EventSource(`/events${Clock.query()}`);
     source.onopen = () => this.setLink('live', 'live');
     source.onerror = () => this.setLink('reconnecting… is npm start still running?', 'down');
     source.onmessage = (event) => {
       this.office.accept(JSON.parse(event.data));
-      this.setLink(`live · ${Clock.short(new Date().toISOString())}`, 'live');
+      this.setLink(`live · ${Clock.short(Clock.date().toISOString())}${Clock.label()}`, 'live');
     };
   }
 }
@@ -2903,13 +3353,14 @@ class WallClock {
 
   start() {
     const tick = () => {
-      this.element.textContent = new Date().toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      this.element.textContent = `${Clock.date().toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}${Clock.label()}`;
     };
     tick();
     setInterval(tick, 1000);
   }
 }
 
+window.officeNotifier = new OfficeNotifier();
 const office = new Office({
   canvas: document.getElementById('office'),
   hud: document.getElementById('hud'),

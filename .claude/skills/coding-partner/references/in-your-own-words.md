@@ -1,4 +1,4 @@
-> Use when: before acting on any ask from Josh that you had to interpret. Slang, shorthand, "yada yada", a vague "ayusin mo", a goal without the steps, or anything where you filled a gap with a guess.
+> Use when: before acting on any ask from him that you had to interpret. Slang, shorthand, "yada yada", a vague "ayusin mo", a goal without the steps, or anything where you filled a gap with a guess. Also at the start of every task (the finish condition) and before any design choice with more than one sane option (arena).
 
 # In your own words: confirm before you execute
 
@@ -29,6 +29,7 @@ Pagkakaintindi ko:
 - Goal: <what he wants as the end result, in his terms>
 - Gagawin ko: <files / commands / where it lands>
 - Hindi ko gagalawin: <what stays as is>
+- Tapos kapag: <the check that proves it, which he could run or see himself>
 - Hula ko lang: <each assumption you made, one line each>
 Tama ba? (go / mali: …)
 ```
@@ -40,6 +41,43 @@ Tama ba? (go / mali: …)
 - Skip a line that has nothing in it.
 - Read what you need first (files, current state) so the restatement is
   concrete. Don't start changing things before the "go".
+
+## Finish condition: decide what "tapos" looks like first
+
+Every task, confirmed or not, gets a finish condition before the first
+change: something you can **see or run**, not "it should work". Then work
+in this loop:
+
+1. **Reproduce** the problem or the current state in the real thing (the
+   running app, the live page, the actual data). For new work, look at what
+   is there now.
+2. **Write down the check** that will prove it's done. For example: "NOUK
+   login-health passes with `--no-deps`", "12 of 12 order sites show the Rx
+   link after the nav click", "at 10:00, 14:00 and 17:00 the office shows
+   people".
+3. **Make the smallest change** that can pass that check.
+4. **Run the same check again** and read the result. If it fails, go back
+   to 3 and don't widen the scope.
+5. **Hand over** the change, the exact commands, what they printed, and the
+   blockers that are left.
+
+A check that only covers the moment you changed is not enough. A behaviour
+over time needs the whole span: simulate the whole day, not one minute
+(case qa-office-empty-office). One site is not enough either: run every
+site that uses the code (shared-change-regression.md).
+
+## Big design choice: show the options (arena)
+
+When the ask has more than one reasonable design (a layout, a scheduler, a
+locator strategy, a data source), don't pick quietly. Before building, show
+2-3 options in one table:
+
+| Option | How it works | Good | Costs or risks |
+| --- | --- | --- | --- |
+
+Then give **one recommendation with the reason**, and wait for his pick.
+He likes choosing, so this is how he wants to work, not over-asking. Skip
+the table when there's only one sane way, and just say why.
 
 ## After he answers
 

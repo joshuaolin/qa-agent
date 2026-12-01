@@ -61,12 +61,40 @@ class RunFolderScanner {
     return now - folder.startedAt <= this.staleRunningMs ? 'RUNNING' : 'STALE';
   }
 
+  static dayOf(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  static history(runs) {
+    const byDay = new Map();
+    for (const run of runs) {
+      const day = RunFolderScanner.dayOf(run.startedAt);
+      if (!byDay.has(day) && run.folderStatus !== 'RUNNING') {
+        byDay.set(day, run.folderStatus);
+      }
+    }
+    return [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, status]) => ({ day, status }));
+  }
+
+  evidenceOf(name) {
+    const folder = path.join(this.runsDir, name);
+    try {
+      const failure = fs.readdirSync(folder).find((file) => /^FAILURE.*\.png$/i.test(file));
+      return failure ? path.join(folder, failure) : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
   toDesk(runs, now) {
     const newest = runs[0];
     const result = this.readResult(newest.name) || {};
     const previous = runs.slice(1).find((run) => run.folderStatus !== 'RUNNING');
     const identity = result.code ? result : (previous && this.readResult(previous.name)) || {};
     return {
+      folder: path.join(this.runsDir, newest.name),
+      evidence: this.evidenceOf(newest.name),
+      history: RunFolderScanner.history(runs),
       label: newest.label,
       code: String(identity.code || newest.label.replace(/\d+$/, '')).toUpperCase(),
       site: identity.site || null,

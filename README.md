@@ -76,9 +76,11 @@ main signal for how far the review can be trusted.
 
 `qa-office/` is a pixel office in the browser that shows scheduled test runs
 and agent roles as people at desks: checkers type while their site runs, stay
-on a fail and take a break in the Coffee Shop or Game Room once it passes.
-The agents have desks too: a role types while its files change. It only reads
-run folders, scheduler logs and file times, so it can't affect the checks.
+on a fail and take a break in the Coffee Area or Gaming Room once it passes.
+The agents have desks too: a role types while its files change. The office
+itself only reads run folders, scheduler logs and file times, so it can't
+affect the checks. The optional chat panel (off by default) drives your local
+Claude Code, which can edit and run code once you turn it on.
 Try it with fake data:
 
 ```

@@ -44,6 +44,12 @@ the standing instruction.
   `<project> - archive <date>\`, especially with no git commits, where a
   delete is permanent. Tell him the path and that he can delete it later.
 - Duplicates of a repo that exists elsewhere → delete, and say where the original is.
+- **He names something to drop** (an account, repo, remote, folder): first
+  look up what that name points to (`git remote -v`, the config that uses
+  it) and remove only that one. A name can match more than he meant (case
+  `over-retired-public-sync`).
+- **Memory and case files** are archived to the scratchpad before they are
+  deleted or retired, same as source.
 
 ## Commits
 
@@ -59,8 +65,11 @@ Commit and push only when he said so, and commit only what you changed:
 - **Check what's staged** with `git diff --cached --stat` and read the
   list before committing; it must match what you meant to ship.
 - **Message:** what changed and why, what was verified (a run, a check),
-  and what is still to verify. Write it to a file outside the repo (the
-  scratchpad) and use `git commit -F`.
+  and what is still to verify. Write it to a **new, uniquely named** file
+  outside the repo (the scratchpad) and use `git commit -F`. Read the file
+  back, or `git log -1`, in its own step before pushing. Never chain writing
+  the message, the commit and the push in one command: a stale message file
+  gets committed (case `stale-commit-message-file`).
 - **Push** only after the reviewer's verdict.
   No remote → say so; never add one on your own.
 

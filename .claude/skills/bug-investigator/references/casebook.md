@@ -21,6 +21,10 @@ rule didn't stop it.
 Not a case: a typo fixed in the same breath, or a one-off preference that
 only matters to this conversation.
 
+A mistake you notice while writing another case (or that the case itself
+shows, like a bad BOM in its own text) gets **its own case**. Never fold it
+into a clause of the first one, or it is never counted or promoted.
+
 ## Case format
 
 ```
@@ -29,6 +33,7 @@ case: <short-slug>
 date: YYYY-MM-DD
 area: <repo / site / suite / file / "communication">
 type: bug | mistake | correction | directive
+skill: <the skill whose work it was: coding-partner | qa-agent | bug-investigator | reviewer-agent | failure-analyst | hr-agent>
 ---
 
 Nangyari:  <what happened, one or two lines>

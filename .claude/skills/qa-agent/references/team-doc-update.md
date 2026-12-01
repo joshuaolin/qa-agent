@@ -86,10 +86,16 @@ exactly as many values as the template row has cells, or the engine stops.
      saying something ships.
    - Hooks and automation described as what the code does, not more.
    - Numbers come from a ledger, a log or a run.
-6. **Check the file.** `check_docx.py` on the output. Word COM export to
-   PDF may be rejected (`RPC_E_CALL_REJECTED`); if so, say the pages were
-   not rendered and ask the owner to scroll it once. Close any Word process you
-   started.
+   - Every diagram arrow: name the file and line that proves its direction
+     before rendering. An arrow with no proof is left out (case
+     `diagram-arrow-direction-unchecked`).
+6. **Check the file.** `check_docx.py` on the output. Copy the outputs to
+   Downloads before trying a Word COM export. The export to PDF may be
+   rejected (`RPC_E_CALL_REJECTED`); if so, say the pages were not rendered
+   and ask the owner to scroll it once. After any COM attempt, run
+   `Get-Process WINWORD` and look for an instance started that minute with no
+   window. If one is left, tell him its PID before going on; a hidden Word
+   holds the file open (case `word-com-left-running`).
 7. **Copy `<workdir>\out.docx` to `<name>-v<N>.docx` next to the original**, then run
    `check_docx.py` on that copy. Locked target (`~$` file or an open
    handle) → the next `-v<N>`, and say so; never overwrite a file someone has open.

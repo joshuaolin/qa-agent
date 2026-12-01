@@ -10,8 +10,12 @@ const CONFIG = {
   ],
   busyRoles: ['dev', 'bugs', 'chief'],
   quietRoles: ['tc', 'review', 'analyst', 'auto', 'visual', 'hr'],
-  steps: { login: 'portal_rendered', orders: 'order_confirmation_reached', failed: 'credentials_submitted' }
+  steps: { login: 'portal_rendered', orders: 'order_confirmation_reached', failed: 'credentials_submitted' },
+  historyDays: 6,
+  failedOnDay: { CHARLIE: 3, EAST: 5 }
 };
+
+const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
 
 class DemoData {
   constructor(config) {
@@ -44,11 +48,17 @@ class DemoData {
       finishedAt: finishedAt.toISOString()
     };
     fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify(result, null, 2));
+    if (failed) {
+      fs.writeFileSync(path.join(dir, `FAILURE_${code}001.png`), TINY_PNG);
+    }
   }
 
   room(room, sites) {
     sites.forEach(([code, status], index) => {
-      this.folder(room, code, 'PASS', DemoData.minutesAgo(24 * 60 + index), DemoData.minutesAgo(24 * 60 + index - 2));
+      for (let day = this.config.historyDays; day >= 1; day -= 1) {
+        const dayStatus = this.config.failedOnDay[code] === day ? 'FAIL' : 'PASS';
+        this.folder(room, code, dayStatus, DemoData.minutesAgo(day * 24 * 60 + index), DemoData.minutesAgo(day * 24 * 60 + index - 2));
+      }
       const started = DemoData.minutesAgo(status === 'RUNNING' ? 1 : 20 + index);
       this.folder(room, code, status, started, new Date(started.getTime() + 90000));
     });
