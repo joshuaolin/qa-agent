@@ -1,5 +1,5 @@
 ---
-case: live-chat-test-leaked-into-the owner's-tab
+case: live-chat-test-leaked-into-his-tab
 date: 2026-12-01
 area: qa-office browser chat / testing on the live server
 type: mistake
@@ -10,4 +10,4 @@ Nangyari:  To prove the chat's question card, mid-turn send and Stop, I drove th
 Dahilan:   Every SSE client of the live server gets every chat event, and chat.js saves any `session` id it sees. I checked that the chat was idle, not whether a tab was open, and I didn't tell the owner a test was running. A test on a shared live channel is a side effect (developer rule 4).
 Ayos:      Told the owner what the owner saw and to press "new" so the owner's next message doesn't resume my test session. The tests themselves passed and were reset.
 Rule:      Test a live service's interactive paths on a separate instance (its own port and, for the chat, a scratch cwd), never on the copy the owner has open. If only the live one can prove it, tell the owner first and wait for the owner's go. A deliberate failure (EPERM, denied write) in a test must be labelled as a test where the owner can see it.
-Promoted:  pending the owner's go (developer safety.md, "Testing next to a live copy", with launcher-test-blamed-wrong-cause)
+Promoted:  developer references/safety.md "Testing next to a live copy", 2026-12-01

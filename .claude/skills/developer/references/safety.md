@@ -27,6 +27,32 @@ the standing instruction.
 - **Live systems.** No real orders, submissions, form posts, or production
   writes. Respect existing guards, and never weaken them to make a test pass.
 
+## Testing next to a live copy
+
+When a service is already running (the QA Office on 4321, a scheduled
+monitor, a server he has open):
+
+- **Test on a separate instance:** its own port, its own log file and, for
+  a chat, a scratch working folder. Never drive the copy he has open
+  through its API: his tab receives what you send (case
+  `live-chat-test-leaked-into-his-tab`).
+- **Only the live one can prove it?** Tell him first and wait for his go.
+- **A test copy fails:** rule out what it shares with the live one (log
+  file, port, lock, browser profile) before blaming the new piece. Run the
+  bare command once to see its own error (case
+  `launcher-test-blamed-wrong-cause`).
+- **A deliberate failure** in a test (a denied write, an EPERM) is labelled
+  as a test where he can see it.
+
+## Where files go
+
+Write only under user folders: the repos, Downloads, `%LOCALAPPDATA%`,
+anything under `%USERPROFILE%`, the session scratchpad. Never write to
+`C:\Windows`, `C:\Program Files` or `C:\ProgramData`, and never run Claude
+Code elevated to get past an EPERM. If a task truly needs a fixed path
+outside the profile, ask him for an `icacls` grant on that one folder
+(case `directive-user-folders-only`).
+
 ## Copy, don't mutate
 
 - Masters and templates (e.g. `TC.xlsx`) → copy first and edit the copy.
