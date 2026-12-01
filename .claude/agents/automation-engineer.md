@@ -38,7 +38,8 @@ write.
    method, write the change as a patch file in the run folder, run
    `node .claude/skills/qa/guard/assertion-guard.cjs --diff-file <patch>`
    on it, and report it. Never edit `tests/`, `pom/`, `main/` or
-   `resources/` yourself during a pilot.
+   `resources/` yourself; the main session or the developer subagent applies
+   an approved patch.
 
 Never send mail, place an order, submit a form, or post anywhere. Never use
 `--headed` (the owner may be using the screen).

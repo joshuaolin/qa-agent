@@ -20,10 +20,26 @@ remembering it.
 | Something broke, is slow or flaky, "bakit", any debugging, or he corrected you | load **bug-investigator** (investigation + casebook) |
 | Cron, schedulers, timers, Task Scheduler, "dapat tumakbo kahit naka sleep" | [schedulers-windows.md](references/schedulers-windows.md) |
 
-QA work (test suites, Figma QA, test cases) also loads **qa-agent** in repos
-that have it. Code written for it still follows this skill. Bugs, failures
-and our own mistakes go to **bug-investigator**, which logs each case and writes
-its prevention rule back into the skill it belongs to.
+QA work (test suites, Figma QA, test cases) also loads **qa** (formerly
+qa-agent) in repos that have it. Code written for it still follows this
+skill. Bugs, failures and our own mistakes go to **bug-investigator**, which
+logs each case and writes its prevention rule back into the skill it belongs to.
+
+## The developer subagent
+
+For a code job that can run on its own (a tool, a script, a patch the
+pipeline proposed, or two jobs at once), spawn the `developer` subagent
+(`~/.claude/agents/developer.md`) with `isolation: "worktree"`, so it works
+in its own git worktree and never in the main checkout. A worktree is the
+last commit: uncommitted work, `node_modules` and `.env` are not in it, so
+brief it with the main checkout's path for reading, commit first (by path,
+on his say) when the job needs uncommitted files, and run checks that need
+`node_modules` or `.env` yourself in the main checkout. Brief it with the
+ask in his own words, the files, the finish check and what it must not touch.
+Its return is a diff plus the check output: review it (reviewer-agent for
+anything the "When" table lists), then bring it into the main checkout only
+after his go. The confirm-before-act talk stays in the main session; the
+subagent cannot ask him.
 
 ## The rules, short
 

@@ -33,7 +33,7 @@ case: <short-slug>
 date: YYYY-MM-DD
 area: <repo / site / suite / file / "communication">
 type: bug | mistake | correction | directive
-skill: <the skill whose work it was: developer | qa-agent | bug-investigator | reviewer-agent | failure-analyst | ar-agent>
+skill: <the skill whose work it was: developer | qa | bug-investigator | reviewer-agent | failure-analyst | ar-agent> (older cases say qa-agent: the same skill)
 ---
 
 Nangyari:  <what happened, one or two lines>
@@ -55,7 +55,7 @@ put it where that moment loads it:
 | Understanding the ask, replies, handover | developer `in-your-own-words.md` or `communication.md` |
 | Code style, structure | developer `code-style.md` |
 | Changes, deletes, side effects, test runs | developer `safety.md` |
-| A suite, site, locator, Figma or test case flow | the matching qa-agent reference |
+| A suite, site, locator, Figma or test case flow | the matching qa reference |
 | How to investigate | this skill's `investigate.md` |
 | Only this one area, nowhere general | stays in the case, `not promoted` |
 

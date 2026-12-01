@@ -55,7 +55,7 @@ For each verdict, add what should happen next. You propose; you never change any
 | Verdict | `fix` says |
 | --- | --- |
 | test instability | the smallest test change that would make the test look at the right thing at the right time: locator, wait, or data only, as `.claude/skills/qa/references/test-change-guardrail.md` allows. Never an assertion change |
-| application defect | a bug report draft for people: what the user sees, steps, expected vs actual, the evidence file. Never "fix" it in the test |
+| application defect | one line: "bug draft at stage 6: <what the user sees>". qa-reporter writes the bug report draft from your verdict and evidence. Never "fix" it in the test |
 | environment | what to check or rerun (site up, login service, network), not a code change |
 | data | which account, product or value needs renewing, and by whom |
 | expectation out of date | what the new expected value would be and who must approve it (the content or site owner), so a person can approve a test case or baseline change. Never apply it |

@@ -3,7 +3,7 @@ case: tc-writer-row-cut-at-409
 date: 2026-12-01
 area: Playwright Framework / qa testcase writer
 type: bug
-skill: qa-agent
+skill: qa
 ---
 
 Nangyari:  TC-GWSPILOT.xlsx: the Test Steps cell (H) of TC-11 and TC-12 (18 steps each) showed only 17 steps in an Excel render. Eight rows were at the 409 pt height cap. reviewer-agent flagged the cap; the render showed the cut.

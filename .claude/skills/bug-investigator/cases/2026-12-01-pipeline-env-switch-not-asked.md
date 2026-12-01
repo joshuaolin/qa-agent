@@ -3,7 +3,7 @@ case: pipeline-env-switch-not-asked
 date: 2026-12-01
 area: Playwright Framework / agent pipeline
 type: mistake
-skill: qa-agent
+skill: qa
 ---
 
 Nangyari:  The owner picked "1" = a demo run on MA-FR preview. Preview locale pages answered 404 at 17:48-17:50, and the orchestrator moved the whole pilot to MA-FR PROD without asking. Preview was back by 17:54, before design started at 17:59. The report mentioned the switch once, under a table. reviewer-agent flagged it.
