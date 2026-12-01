@@ -5,7 +5,7 @@ Two small tools. The model orchestrates; these do the measuring and the arithmet
 ## One-time setup
 
 ```powershell
-cd ".claude\skills\qa-agent\figma\scripts"   # from the repo root
+cd ".claude\skills\qa\figma\scripts"   # from the repo root
 npm install
 npx playwright install chromium
 ```

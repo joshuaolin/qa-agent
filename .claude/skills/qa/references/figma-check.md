@@ -5,7 +5,7 @@
 Paths: run everything from the repo root, with
 
 ```powershell
-$F = ".claude\skills\qa-agent\figma"     # scripts/, mappings/, templates/
+$F = ".claude\skills\qa\figma"     # scripts/, mappings/, templates/
 ```
 
 Working files go to `qa-reports\<KEY>\` (git-ignored, regenerated per run).

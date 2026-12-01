@@ -7,12 +7,12 @@ Two parts, because counting and judging are different jobs:
 | Part | Does | Where |
 | --- | --- | --- |
 | Engine | Counts every run: pass on first try, flaky (failed then passed on retry), failed after all retries; groups failures by step + message; first guess at the cause from the message | `analyst/analyze.py` + one data file per suite (`analyst/b2b.json`) |
-| failure-analyst | Reads the evidence (FAILURE html/png, step shots) of the top recurring failures and says application defect / environment / data / test instability, with the file that proves it | `.claude/agents/failure-analyst.md` (read-only subagent) |
+| failure-analyst | Reads the evidence (FAILURE html/png, step shots) of the top recurring failures and says application defect / environment / data / test instability / expectation out of date, with the file that proves it and a proposed fix | `.claude/agents/failure-analyst.md` (read-only subagent) |
 
 ## Run it
 
 ```powershell
-python -B -I .claude\skills\qa-agent\analyst\analyze.py . .claude\skills\qa-agent\analyst\b2b.json <output folder>/QA-Trends-B2B-<date>.xlsx [since=2026-11-17] [top=5]
+python -B -I .claude\skills\qa\analyst\analyze.py . .claude\skills\qa\analyst\b2b.json <output folder>/QA-Trends-B2B-<date>.xlsx [since=2026-11-17] [top=5]
 ```
 
 1. The engine writes the workbook and `qa-reports\analyst\b2b-to-read.json`

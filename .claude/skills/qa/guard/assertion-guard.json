@@ -1,0 +1,24 @@
+{
+  "paths": ["tests/", "pom/", "main/"],
+  "extensions": [".js", ".mjs", ".cjs", ".ts"],
+  "matcher": "\\.(not\\.)?to(Be|Equal|StrictEqual|Have|Contain|Match|Throw|Pass)[A-Za-z]*\\s*\\(",
+  "removed": [
+    { "kind": "assertion removed or its expected value changed", "pattern": "\\bexpect(\\.soft)?\\s*\\(" },
+    { "kind": "assertion removed or its expected value changed", "pattern": "\\.(not\\.)?to(Be|Equal|StrictEqual|Have|Contain|Match|Throw|Pass)[A-Za-z]*\\s*\\(" },
+    { "kind": "hard gate removed", "pattern": "\\b(verifyStep|assertNoSoftFailures)\\s*\\(" },
+    { "kind": "assert removed", "pattern": "\\bassert(\\.[A-Za-z]+)?\\s*\\(" }
+  ],
+  "added": [
+    { "kind": "test skipped or expected to fail", "pattern": "\\b(test|describe|it)(\\.describe)?\\.(skip|fixme|fail)\\s*\\(" },
+    { "kind": "focused test hides the others", "pattern": "\\b(test|describe|it)(\\.describe)?\\.only\\s*\\(" },
+    { "kind": "check commented out", "pattern": "^\\s*(//|/\\*|\\*).*\\b(expect|verifyStep|assertNoSoftFailures|assert)\\b" },
+    { "kind": "threshold changed", "pattern": "\\b(maxDiffPixels|maxDiffPixelRatio|threshold)\\s*:" },
+    { "kind": "expect on a fixed value (always passes)", "pattern": "\\bexpect(\\.soft)?\\s*\\(\\s*(true|false|null|undefined|-?\\d+(\\.\\d+)?|'[^']*'|\"[^\"]*\"|`[^`$]*`)\\s*\\)" },
+    { "kind": "async check without await (never waited for)", "pattern": "^\\s*expect(\\.soft)?\\s*\\(.*\\)\\s*\\.(not\\.)?(toHave(?!Length|Property|BeenCalled)[A-Za-z]*|toBe(Visible|Hidden|Enabled|Disabled|Checked|Attached|Editable|Empty|Focused|InViewport|OK)|toContainText|toPass)\\s*\\(" }
+  ],
+  "expectedFiles": [
+    { "kind": "baseline changed (an expected result)", "pattern": "^resources/GWS/lens-builder/.+\\.json$" },
+    { "kind": "text-compare data changed (an expected result)", "pattern": "^resources/AAV/(ar|hi|id|ru|th)\\.json$" },
+    { "kind": "screenshot snapshot changed (an expected result)", "pattern": "-snapshots/.+\\.(png|jpe?g)$" }
+  ]
+}

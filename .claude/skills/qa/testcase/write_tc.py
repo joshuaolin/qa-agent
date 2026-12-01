@@ -410,6 +410,8 @@ class TcWriter:
     WIDTHS = {"E": 30, "G": 34, "H": 55, "I": 38, "K": 60, "M": 40}
     K_CHARS_PER_LINE = 70
     CHARS_PER_WIDTH = 1.1
+    MAX_ROW_PT = 409
+    LINE_PT = 12
 
     def __init__(self, template, out, config, results, review):
         missing = [k for k in self.REQUIRED if k not in config]
@@ -468,6 +470,8 @@ class TcWriter:
     def dashboard(self, wb, today):
         ws = wb["Dashboard"]
         ws["A10"], ws["F10"], ws["G10"], ws["D12"] = self.config["project"], today, today, self.AUTHOR if today else None
+        if self.config.get("dashboardPrecondition"):
+            ws["A12"] = self.config["dashboardPrecondition"]
         ws["F10"].number_format = ws["G10"].number_format = "yyyy-mm-dd"
 
     def revision_history(self, wb):
@@ -494,8 +498,9 @@ class TcWriter:
         summary = Summary(self.config["summary"])
         today = datetime.date.fromisoformat(self.config["runDate"]) if self.config.get("runDate") else datetime.date.today()
         precondition = Itemized("all rows", "precondition").numbered(self.config["precondition"])
-        for col, width in self.WIDTHS.items():
+        for col, width in {**self.WIDTHS, **self.config.get("widths", {})}.items():
             ws.column_dimensions[col].width = width
+        cut = []
         pending = self.config.get("notExecuted")
         for n, row in enumerate(self.config["rows"]):
             r = FIRST_ROW + n
@@ -526,7 +531,12 @@ class TcWriter:
             k_lines = sum(max(1, -(-len(line) // self.K_CHARS_PER_LINE)) for line in actual.split("\n"))
             wrapped = {col: self.wrapped_lines(ws, col, ws[f"{col}{r}"].value) for col in "EGHIM"}
             height = max(k_lines + 1, *(n + 1 for n in wrapped.values()), 8)
-            ws.row_dimensions[r].height = min(409, 12 * height)
+            if self.LINE_PT * height > self.MAX_ROW_PT:
+                longest = max(wrapped, key=wrapped.get)
+                cut.append(f"{tc_id} column {longest} needs {self.LINE_PT * height}pt")
+            ws.row_dimensions[r].height = min(self.MAX_ROW_PT, self.LINE_PT * height)
+        if cut:
+            print(f"WARNING: {len(cut)} row(s) taller than Excel's {self.MAX_ROW_PT}pt limit, their text is cut off: " + "; ".join(cut) + '. Widen that column with "widths" in tc_rows.json (e.g. {"H": 80}) or shorten the cell')
         sheet.finish()
         last = FIRST_ROW + len(self.config["rows"]) - 1
         self.extend_validations(ws, last)

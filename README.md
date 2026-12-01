@@ -113,11 +113,11 @@ it opens a project, so there is nothing to copy:
    `.claude/agents/reviewer-agent.md` into its `.claude/agents/`, or into
    `~/.claude/skills/` and `~/.claude/agents/` for every project. A copy
    doesn't update itself: copy again after you pull changes.
-3. Open `.claude/skills/qa-agent/SKILL.md` and fill in **Project settings**
+3. Open `.claude/skills/qa/SKILL.md` and fill in **Project settings**
    (artifacts folder, Excel template, preview origin, schedule).
 4. For the Figma check, install its tools once:
    ```
-   cd .claude/skills/qa-agent/figma/scripts
+   cd .claude/skills/qa/figma/scripts
    npm install
    npx playwright install chromium
    pip install openpyxl pillow
@@ -163,8 +163,8 @@ If your repo looks different, edit the references. They are plain markdown.
 ## Make it yours
 
 - **Add a feature map** per site: copy
-  `.claude/skills/qa-agent/references/feature-maps/_template.md`.
-- **Add a new skill:** write `.claude/skills/qa-agent/references/<task>.md`
+  `.claude/skills/qa/references/feature-maps/_template.md`.
+- **Add a new skill:** write `.claude/skills/qa/references/<task>.md`
   with a `> Use when:` line at the top, then add one row to the table in
   `SKILL.md`, Step 1.
 - **A whole new agent:** add a folder `.claude/skills/<name>/SKILL.md`. Every

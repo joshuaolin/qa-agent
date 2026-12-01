@@ -48,6 +48,10 @@ Test case deliverables go to `ARTIFACTS_DIR`, not the repo: one copy of
 | Build the test case workbook (Test Cases sheet, steps anyone can follow, screenshots with the URL and the component marked, embedded in one Evidence sheet) | `testcase/write_tc.py` + `testcase/evidence-shot.cjs` + `testcase/table-painter.cjs` |
 | Trends across many runs: flaky tests, recurring failures, "what failed most this week", QA summary | [analyst.md](references/analyst.md) (engine `analyst/` + `failure-analyst`) |
 | A multi-step ask, or "where are we" | keep `qa-reports/STATUS.md` current with `status/status.py` (add / set / list) |
+| A map's sources and freshness, a map for a new app, "is the map still right" | [app-knowledge.md](references/app-knowledge.md) + [_template.md](references/feature-maps/_template.md) |
+| Changing a spec, page or engine because a test failed, "fix the failing test" (never weaken a check) | [test-change-guardrail.md](references/test-change-guardrail.md) + `guard/assertion-guard.cjs` |
+| How the agents are measured, "can we automate X now", what an agent may do alone | [agent-kpis.md](references/agent-kpis.md) |
+| Run the agent team on an area: explore → design → automate → run → analyse, a pilot, briefing app-explorer / test-designer / automation-engineer | [agent-pipeline.md](references/agent-pipeline.md) |
 
 Asks chain: build or onboard → run safely → shared code touched? → regression.
 A design QA finding can feed test cases (figma-check → testcase-doc).
@@ -95,3 +99,6 @@ A design QA finding can feed test cases (figma-check → testcase-doc).
 10. **Learn as you go.** When the user corrects you or a new case comes up,
    write it into the matching reference (or a new one, linked from Step 1),
    so the next run already knows it.
+11. **A test fix never weakens a check.** Locators, waits and data only; an
+   expected result changes only with an approved test case change. Run
+   `guard/assertion-guard.cjs` before hand-over (test-change-guardrail.md).
