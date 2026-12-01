@@ -1,0 +1,21 @@
+{
+  "tags": ["wcag2a", "wcag2aa"],
+  "failImpact": "serious",
+  "headless": true,
+  "viewport": { "width": 1440, "height": 900 },
+  "browserLocale": "en-US",
+  "navigationTimeoutMs": 45000,
+  "readyTimeoutMs": 20000,
+  "settleMs": 1500,
+  "topViolations": 5,
+  "targetsPerViolation": 3,
+  "consentModule": "main/PagePreparer.js",
+  "consentSelectors": ["#onetrust-accept-btn-handler", "#consent_prompt_submit"],
+  "pages": [
+    {
+      "name": "SauceDemo login",
+      "url": "https://www.saucedemo.com/",
+      "readySelector": "#login-button"
+    }
+  ]
+}

@@ -11,11 +11,14 @@ ledger say so.
 | Stage | KPI | Target | Where the number comes from |
 | --- | --- | --- | --- |
 | App knowledge | feature maps in use with `Last verified` in the last 30 days | 100 % | `Last verified` lines ([app-knowledge.md](app-knowledge.md)) |
+| App exploration (app-explorer) | explorer rows the next stages and the owner did not have to correct ("changed" or "new" rows that turned out right, "confirmed" rows that held) | ≥ 90 % | `explorer.json` against the map writer's edits and later verdicts |
 | Test design | test cases the final validator accepted without edits | ≥ 90 % | TC workbook: `Final Validation By` filled, Remarks with no rewrite |
 | Automation | first-try pass rate per site | ≥ 90 % (stable) | analyst workbook, `Sites` sheet ([analyst.md](analyst.md)) |
 | Automation | test-weakening changes that reached the owner | 0 | `guard/assertion-guard.cjs` findings in reviews ([test-change-guardrail.md](test-change-guardrail.md)) |
 | Run and report | scheduled runs that ended with a report | 100 % | `reports/` per run; the analyst's `interrupted` count |
 | Failure analysis | failure-analyst verdicts the owner confirmed | ≥ 90 % | `<suite>-verdicts.json` and the owner's answer |
+| Report drafts (qa-reporter) | bug drafts and owner questions the owner sent without rewriting | ≥ 80 % | `report-drafts.md` against what was sent |
+| Code jobs (developer subagent) | diffs that passed reviewer-agent in the first round | ≥ 70 % | reviewer-agent `ledger.md` rows for developer jobs |
 | Review | issues the owner found that the reviewer passed (misses) | 0 in 30 days | reviewer-agent `ledger.md`, `Missed` column |
 | Learning | mistakes that repeat an existing rule | 0 | bug-investigator casebook |
 | Whole team | time saved compared with doing it by hand | measured per pilot | baseline hours by hand vs hours with the agents, same scope |

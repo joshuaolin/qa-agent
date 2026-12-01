@@ -1,0 +1,10 @@
+{
+  "name": "qa-a11y-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WCAG check of configured pages with axe-core through the repo's Playwright chromium",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@axe-core/playwright": "4.10.1"
+  }
+}

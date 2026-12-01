@@ -4,9 +4,10 @@ class EvidenceShot {
   static MARGIN_Y = 180;
   static STRIP = 'body{margin:0;background:#fff;font:13px Calibri,Arial}#sheet{display:inline-block}.strip{background:#F2F2F2;border-bottom:1px solid #BFBFBF;padding:6px 10px;color:#262626;box-sizing:border-box}.strip b{color:#C00000}.strip .url{font-family:Consolas,monospace;color:#1F4E79;overflow-wrap:anywhere}.strip .meta{color:#595959;white-space:nowrap}img{display:block}';
 
-  constructor(browser, folder) {
+  constructor(browser, folder, mask = []) {
     this.browser = browser;
     this.folder = folder;
+    this.mask = mask;
   }
 
   escape(value) {
@@ -62,7 +63,7 @@ class EvidenceShot {
     try {
       await this.hidePinned(target);
       region = this.region(page, await this.mark(target, label));
-      shot = await page.screenshot({ fullPage: true, clip: region });
+      shot = await page.screenshot({ fullPage: true, clip: region, mask: this.mask.map(selector => page.locator(selector)), maskColor: '#000000' });
     } finally {
       await this.restore(page);
     }

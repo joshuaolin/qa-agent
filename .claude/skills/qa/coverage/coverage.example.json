@@ -1,0 +1,36 @@
+{
+  "files": {
+    "tcRows": "tc_rows.json",
+    "coverage": "coverage.json",
+    "results": "results.json",
+    "explorer": "explorer.json",
+    "output": "coverage-gaps.md"
+  },
+  "headingPattern": "^(#{1,6})\\s+(.+?)\\s*$",
+  "columns": { "id": "ID", "row": "Row", "risk": "Risk", "why": "Why" },
+  "requirementPattern": "^\\s*\\[(REQ-[A-Za-z0-9]+-\\d+)\\]",
+  "mapIdPattern": "MAP-[A-Za-z0-9]+-\\d+",
+  "tcId": { "format": "TC-{ticket}-{seq}", "seqPad": 2 },
+  "riskOrder": ["high", "medium", "low"],
+  "gapRisks": ["high", "medium"],
+  "scoreRisk": "high",
+  "scoreLines": [
+    { "name": "Coverage score", "rule": "everyTestCase", "label": "every TC passed on every environment" },
+    { "name": "Lenient score", "rule": "anyTestCase", "label": "at least one passing TC on every environment" }
+  ],
+  "passStatuses": ["pass"],
+  "failStatuses": ["fail"],
+  "notRunStatus": "not run",
+  "partMarkers": ["not checked", "not read", "not asserted", "cannot see", "not covered"],
+  "suiteLabels": { "full": "yes", "part": "part", "none": "no", "unknown": "?" },
+  "designNoteFields": ["dataCommon"],
+  "notWalkedStatuses": ["not walked", "skipped", "not reached"],
+  "detailChars": 180,
+  "gapKinds": [
+    { "key": "noTestCase", "label": "no test case" },
+    { "key": "failed", "label": "latest run failed" },
+    { "key": "noSuite", "label": "no suite coverage (one-time script only)" },
+    { "key": "partSuite", "label": "suite covers it in part" },
+    { "key": "notDesigned", "label": "left out of design" }
+  ]
+}

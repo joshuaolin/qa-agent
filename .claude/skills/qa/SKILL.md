@@ -1,6 +1,6 @@
 ---
-name: qa-agent
-description: QA engineer for a Playwright repo. Runs suites safely, triages failures, automates new pages (POM + spec.js), writes and heals XPath locators, keeps URL checkers and PROD vs preview visual compare up to date, runs a regression pass after shared-code changes, checks a live page against Figma (Excel deliverable), and writes manual test cases from a ticket into an Excel tracker. Trigger on any QA ask, even without the words QA or Playwright, e.g. "automate this page", "why did last night's run fail", "this locator is failing, fix it", "add these URLs", "visual compare the homepage", "validate figma = ... environment = ...", "write test cases for this ticket", "make sure nothing else broke".
+name: qa
+description: QA engineer for a Playwright repo (formerly qa-agent; "qa-agent" still means this skill). Runs suites safely, triages failures, automates new pages (POM + spec.js), writes and heals XPath locators, keeps URL checkers and PROD vs preview visual compare up to date, runs a regression pass after shared-code changes, checks a live page against Figma (Excel deliverable), and writes manual test cases from a ticket into an Excel tracker. Trigger on any QA ask, even without the words QA or Playwright, e.g. "automate this page", "why did last night's run fail", "this locator is failing, fix it", "add these URLs", "visual compare the homepage", "validate figma = ... environment = ...", "write test cases for this ticket", "make sure nothing else broke".
 ---
 
 # QA Agent
@@ -51,7 +51,10 @@ Test case deliverables go to `ARTIFACTS_DIR`, not the repo: one copy of
 | A map's sources and freshness, a map for a new app, "is the map still right" | [app-knowledge.md](references/app-knowledge.md) + [_template.md](references/feature-maps/_template.md) |
 | Changing a spec, page or engine because a test failed, "fix the failing test" (never weaken a check) | [test-change-guardrail.md](references/test-change-guardrail.md) + `guard/assertion-guard.cjs` |
 | How the agents are measured, "can we automate X now", what an agent may do alone | [agent-kpis.md](references/agent-kpis.md) |
-| Run the agent team on an area: explore → design → automate → run → analyse, a pilot, briefing app-explorer / test-designer / automation-engineer | [agent-pipeline.md](references/agent-pipeline.md) |
+| A new app or website comes under test | [new-app-onboarding.md](references/new-app-onboarding.md) |
+| Run the agent team on an area: explore → design → automate → run → analyse → report drafts, a pilot, briefing app-explorer / test-designer / automation-engineer / qa-reporter | [agent-pipeline.md](references/agent-pipeline.md) |
+| Accessibility, WCAG, colour contrast on a page | `a11y/a11y-check.cjs` + [a11y/README.md](a11y/README.md) |
+| "What are we not testing", coverage gaps, risk vs test cases for a run | `coverage/gap-report.cjs` + [coverage/README.md](coverage/README.md) |
 
 Asks chain: build or onboard → run safely → shared code touched? → regression.
 A design QA finding can feed test cases (figma-check → testcase-doc).

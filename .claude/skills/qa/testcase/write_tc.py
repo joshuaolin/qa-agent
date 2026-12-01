@@ -440,11 +440,14 @@ class TcWriter:
             ref = str(dv.sqref)
             dv.sqref = openpyxl.worksheet.cell_range.MultiCellRange(f"J{FIRST_ROW}:J{last_row}" if ref.startswith("J") else f"B{FIRST_ROW}:C{last_row}")
 
+    def ensure_closed(self):
+        if (self.out.parent / f"~${self.out.name}").exists():
+            raise SystemExit(f"{self.out.name} is open in Excel; close it first")
+
     def archive_previous(self, archive):
         if not self.out.exists():
             return None
-        if (self.out.parent / f"~${self.out.name}").exists():
-            raise SystemExit(f"{self.out.name} is open in Excel; close it first")
+        self.ensure_closed()
         archive.mkdir(exist_ok=True)
         target = archive / f"{self.out.stem}-{datetime.datetime.now():%Y%m%d-%H%M%S}{self.out.suffix}"
         shutil.move(str(self.out), target)
@@ -485,11 +488,22 @@ class TcWriter:
             ws[f"A{r}"], ws[f"B{r}"], ws[f"D{r}"], ws[f"H{r}"] = datetime.date.fromisoformat(rev["date"]), rev["version"], rev["description"], rev["author"]
 
     def run(self, archive):
+        self.ensure_closed()
+        building = self.out.with_name(f"{self.out.stem}.building{self.out.suffix}")
+        try:
+            self.build(building)
+        except BaseException:
+            building.unlink(missing_ok=True)
+            raise
         archived = self.archive_previous(archive)
         if archived:
             print("previous copy archived to", archived)
-        shutil.copyfile(self.template, self.out)
-        wb = openpyxl.load_workbook(self.out)
+        shutil.move(str(building), str(self.out))
+        self.verify(len(self.config["rows"]))
+
+    def build(self, building):
+        shutil.copyfile(self.template, building)
+        wb = openpyxl.load_workbook(building)
         SheetRename(TEMPLATE_SHEET, self.SHEET).apply(wb)
         ws = wb[self.SHEET]
         ws["A3"] = self.config["project"]
@@ -530,6 +544,7 @@ class TcWriter:
             ws[f"O{r}"].number_format = ws[f"P{r}"].number_format = "yyyy-mm-dd"
             k_lines = sum(max(1, -(-len(line) // self.K_CHARS_PER_LINE)) for line in actual.split("\n"))
             wrapped = {col: self.wrapped_lines(ws, col, ws[f"{col}{r}"].value) for col in "EGHIM"}
+            wrapped["K"] = k_lines
             height = max(k_lines + 1, *(n + 1 for n in wrapped.values()), 8)
             if self.LINE_PT * height > self.MAX_ROW_PT:
                 longest = max(wrapped, key=wrapped.get)
@@ -543,8 +558,7 @@ class TcWriter:
         self.extend_status_colors(ws, last)
         self.revision_history(wb)
         self.dashboard(wb, None if pending else today)
-        wb.save(self.out)
-        self.verify(len(self.config["rows"]))
+        wb.save(building)
 
     def verify(self, count):
         check = openpyxl.load_workbook(self.out)
