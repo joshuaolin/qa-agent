@@ -16,7 +16,7 @@ ledger say so.
 | Automation | first-try pass rate per site | ≥ 90 % (stable) | analyst workbook, `Sites` sheet ([analyst.md](analyst.md)) |
 | Automation | test-weakening changes that reached the owner | 0 | `guard/assertion-guard.cjs` findings in reviews ([test-change-guardrail.md](test-change-guardrail.md)) |
 | Run and report | scheduled runs that ended with a report | 100 % | `reports/` per run; the analyst's `interrupted` count |
-| Failure analysis | failure-analyst verdicts the owner confirmed | ≥ 90 % | `<suite>-verdicts.json` and the owner's answer |
+| Failure analysis | failure-analyst verdicts the owner confirmed, and its blind golden-set score | ≥ 90 % | `<suite>-verdicts.json` and the owner's answer; `qa-reports/analyst/golden/scores.md` ([analyst.md](analyst.md) "Golden set") |
 | Report drafts (qa-reporter) | bug drafts and owner questions the owner sent without rewriting | ≥ 80 % | `report-drafts.md` against what was sent |
 | Code jobs (developer subagent) | diffs that passed reviewer-agent in the first round | ≥ 70 % | reviewer-agent `ledger.md` rows for developer jobs |
 | Review | issues the owner found that the reviewer passed (misses) | 0 in 30 days | reviewer-agent `ledger.md`, `Missed` column |

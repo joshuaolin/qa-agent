@@ -26,6 +26,11 @@ the standing instruction.
   there's no way around it, ask first.
 - **Live systems.** No real orders, submissions, form posts, or production
   writes. Respect existing guards, and never weaken them to make a test pass.
+- **No approval asks for site fixes and test runs.** Fixing and running the
+  suites against the sites under test (guard on, `--no-deps`) goes ahead
+  without a "go?": just never submit. Jira posts, emails, commits/pushes and
+  scheduled or live-copy changes still go to the owner (case
+  directive-no-approval-asks-just-never-submit).
 
 ## Testing next to a live copy
 
@@ -65,7 +70,9 @@ outside the profile, ask him for an `icacls` grant on that one folder
 
 - "Unused for a long time" = not imported, not referenced by config, scripts
   or schedulers, and untouched for weeks. Check all three before calling it dead.
-- Generated output (reports, test-results, allure, caches) → delete.
+- Generated output (reports, test-results, allure, caches) → delete. Except
+  `reports/golden/`: pinned evidence that a golden set's answers rest on
+  (qa analyst.md "Golden set"). Never clean it.
 - Source, docs, evidence, one-off scripts → move to
   `<project> - archive <date>\`, especially with no git commits, where a
   delete is permanent. Tell him the path and that he can delete it later.

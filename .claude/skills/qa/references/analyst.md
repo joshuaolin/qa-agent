@@ -38,6 +38,96 @@ reported to the owner. The fix belongs to whoever owns the data.
 A scheduled run = one retry chain: attempts 1→3 of the same label within
 `chainGapMinutes`. That is how "flaky" is told apart from "broken".
 
+## Golden set: how far failure-analyst can be trusted
+
+A golden set is a list of past failures whose cause is already proven, run
+past failure-analyst **blind** and scored. The score is the evidence for
+the "Failure analysis" KPI in [agent-kpis.md](agent-kpis.md), and for any
+autonomy level the analyst gets.
+
+The answer key is private: it holds site data (accounts, products), so
+the public copy of this skill ships `golden.py` without `golden/b2b.json`.
+Write your own key from your own proven cases.
+
+| File | Holds |
+| --- | --- |
+| `analyst/golden/b2b.json` | the answer key. Per case: `rootCause`, the run `folders`, the proven `truth`, its `proof` and `proofKind` (case, fix, owner, or pending owner), the labels that score `accept` (1 point) and `partial` (½), and `mustMention` term groups the answer must hit for full points. Per case also `memorySignals`. Set-wide: `codeAt` (a commit from before every case's fix), `pinned`, `memoryIndex`, `liveReferences`, and the `blind` rules |
+| `analyst/golden.py` | `pin`, `brief`, `score`, `clean` (below) |
+| `reports/golden/<suite>/<id>/` | pinned evidence: the case folders plus the runs up to the failure (same label that day, all sites within `contextBatchMinutes` before it, the last earlier PASS) and `manifest.json`. **Never clean it** (developer safety.md) |
+| `qa-reports/analyst/golden/<suite>-<stamp>/` | one evaluation: `run.json` (answer-key hash, workspace, keys), `verdicts.json`, `transcripts.json`, `score.json`, `score.md` |
+| `qa-reports/analyst/golden/scores.md` | one row per evaluation; a re-score replaces its row |
+
+```powershell
+python -B -I .claude\skills\qa\analyst\golden.py pin . .claude\skills\qa\analyst\golden\b2b.json
+python -B -I .claude\skills\qa\analyst\golden.py brief . .claude\skills\qa\analyst\golden\b2b.json
+python -B -I .claude\skills\qa\analyst\golden.py score qa-reports\analyst\golden\<suite>-<stamp>
+python -B -I .claude\skills\qa\analyst\golden.py clean qa-reports\analyst\golden\<suite>-<stamp>
+```
+
+1. `pin` copies each case's evidence out of `reports/B2B` once, so the key
+   survives report cleanup. Run it again after adding a case.
+2. `brief` builds a workspace in `%LOCALAPPDATA%\qa-golden\<suite>-<stamp>\`.
+   `code\` is a git worktree at `codeAt`, so the fixes are not there yet.
+   It is scrubbed of `blind.forbiddenPaths` (the flaky list), then
+   overlaid with today's `liveReferences` (triage-failure.md, analyst.md,
+   failure-analyst.md), because those are what is being graded.
+   `<id>\reports\B2B\` holds only that case's pinned runs, so no later run
+   shows the answer. `brief` also checks the memory index (`memoryIndex`)
+   for each case's `memorySignals` and records any hit in `run.json`. It
+   writes one brief per case and prints the blind rules. It refuses a key
+   with a bad label or folder name, a case whose folders carry different
+   failures, and a `mustMention` term the brief already shows.
+3. Spawn one **failure-analyst** per case, in parallel, with its brief, the
+   workspace paths and the printed blind rules, pasted as they are.
+4. Join their arrays into `verdicts.json`. Write `transcripts.json` mapping
+   each case id to its subagent transcript
+   (`~\.claude\projects\<project>\<session>\subagents\agent-<id>.jsonl`).
+   Then run `score`. It refuses if the key changed since `brief`.
+5. `clean` removes the workspace and its worktree. The scores stay.
+
+The audit reads every tool call in the transcripts, and the results they
+returned. Any of these marks the case **not clean**, and then the run does
+not count for the KPI:
+- a path outside the workspace;
+- a Grep or Glob with no path;
+- a relative, `~` or `$env:` path in a shell command;
+- git;
+- a hidden file (`blind.forbiddenPaths`) in a call;
+- lines of a hidden file in a result;
+- a memory signal found by `brief`.
+
+The project's memory index is loaded into every subagent and can't be
+switched off from inside this session. A case whose answer is named
+there is therefore never clean while that memory line exists. A clean
+run of such a case needs a session started from another folder, so its
+project has no memory. Keep memory lines short, and favour cases whose
+memory line does not name the cause.
+
+Grades: **correct** = label in `accept` and every `mustMention` group hit
+(in the verdict, evidence or fix); **partial** = label in `accept` with a
+mention missing, or label in `partial`; **wrong** = any other label;
+**missing** = no answer. A wrong label with high confidence is a
+**confident miss**, the worst kind.
+
+The score is per **root cause**: cases that share one are averaged first,
+so one cause seen twice cannot move the score twice. Two numbers are
+reported: all counted root causes, and those where the engine's own guess
+(the brief's `cause`) was wrong or vague. That second number shows what the
+analyst adds. Cases with `proofKind` "pending owner" are graded but not
+counted.
+
+Growing it: add a case only when the cause is proven by a bug-investigator
+case, by a fix that turned the site green, or by the owner's word, and the
+run folders still hold the evidence. Write the proof next to it, then `pin`.
+A guess never goes in, because the set is only as good as its answers. Pick
+`mustMention` terms only the evidence shows, and `memorySignals` (words
+that would give the answer away if the memory index held them). Move
+`codeAt` only to a commit older than every case's fix. Re-run the set after
+failure-analyst's definition or triage-failure.md changes; the overlay
+grades today's text. A reference that names a case's answer (a "for
+example, <site> ...") makes that case a test of reading, so keep worked
+examples in the casebook, not in the references.
+
 ## Keeping it right
 
 - **Unclassified > 0** in the engine output means a new failure kind: read
