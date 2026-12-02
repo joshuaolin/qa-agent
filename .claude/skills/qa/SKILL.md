@@ -23,12 +23,12 @@ them again. Anyone else using this skill: replace the Value column with yours.
 | `TC_TEMPLATE` | Master test case workbook, never edited directly | `<ARTIFACTS_DIR>\TC.xlsx` (sheets: Revision History, Dashboard, Module1, Reference) |
 | `ORG_TITLE` | Title line printed on every Excel deliverable | `ESSILORLUXOTTICA GLOBAL IT SHARED SERVICES CENTERS` |
 | `PROD_ORIGIN` / `PREVIEW_ORIGIN` | Origins compared by visual compare | `https://www.allaboutvision.com` / `https://preview-allaboutvision.luxgroup.net` |
-| `JIRA` | Ticket source for test cases | `https://luxotticaretail.atlassian.net`, project `AAV`. Needs the Atlassian connector; without it, ask for a paste or screenshot |
+| `JIRA` | Ticket source for test cases | `https://<your-site>.atlassian.net`, project `<KEY>`. Needs the Atlassian connector; without it, ask for a paste or screenshot |
 | `SCHEDULE` | Unattended runs the agent must not collide with | none in this repo |
 
 Test case deliverables go to `ARTIFACTS_DIR`, not the repo: one copy of
 `TC_TEMPLATE` per ticket, named `TC-<KEY without dash>.xlsx`
-(`AAV-2235` → `TC-AAV2235.xlsx`), next to the earlier ones.
+(`PROJ-123` → `TC-PROJ123.xlsx`), next to the earlier ones.
 
 ## Step 1: load the knowledge for the ask
 

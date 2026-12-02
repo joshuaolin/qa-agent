@@ -7,7 +7,7 @@ and resume, and every result traces back to its requirement.
 
 ## The run folder
 
-`qa-reports\TC-<KEY>\` (git-ignored). `<KEY>` is the ticket (`AAV2268`) or a
+`qa-reports\TC-<KEY>\` (git-ignored). `<KEY>` is the ticket (`<ticket>`) or a
 pilot name (`GWSPILOT`). Evidence PNGs go to `<ARTIFACTS_DIR>\TC-<KEY>-evidence\`,
 the workbook to `<ARTIFACTS_DIR>\TC-<KEY>.xlsx`.
 
