@@ -1,0 +1,35 @@
+{
+  "failSeverity": "high",
+  "headless": true,
+  "viewport": { "width": 1440, "height": 900 },
+  "navigationTimeoutMs": 45000,
+  "settleMs": 3000,
+  "maxScriptBytes": 2000000,
+  "httpsSeverity": "high",
+  "mixedContentSeverity": "medium",
+  "headers": [
+    { "name": "strict-transport-security", "severity": "medium", "why": "without HSTS a first visit can be downgraded to http" },
+    { "name": "content-security-policy", "severity": "medium", "why": "no CSP: an injected script runs with nothing to stop it" },
+    { "name": "x-content-type-options", "severity": "low", "expect": "^nosniff$", "why": "lets the browser guess a file's type" },
+    { "name": "x-frame-options", "severity": "low", "alternative": { "header": "content-security-policy", "pattern": "frame-ancestors" }, "why": "the page can be framed by another site (clickjacking)" },
+    { "name": "referrer-policy", "severity": "low", "why": "full URLs may leak to other sites in the Referer header" },
+    { "name": "permissions-policy", "severity": "info", "why": "camera, microphone and other features are not restricted" }
+  ],
+  "disclosure": [
+    { "name": "server", "pattern": "\\d", "severity": "info" },
+    { "name": "x-powered-by", "pattern": ".", "severity": "low" },
+    { "name": "x-aspnet-version", "pattern": ".", "severity": "low" }
+  ],
+  "cookies": { "secure": "medium", "httpOnly": "info" },
+  "secrets": [
+    { "name": "AWS access key id", "pattern": "AKIA[0-9A-Z]{16}", "severity": "high" },
+    { "name": "Private key block", "pattern": "-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----", "severity": "high" },
+    { "name": "Slack token", "pattern": "xox[baprs]-[0-9A-Za-z-]{10,}", "severity": "high" },
+    { "name": "GitHub token", "pattern": "gh[pousr]_[0-9A-Za-z]{36}", "severity": "high" },
+    { "name": "Stripe live secret key", "pattern": "sk_live_[0-9a-zA-Z]{24,}", "severity": "high" },
+    { "name": "Google API key", "pattern": "AIza[0-9A-Za-z_\\-]{35}", "severity": "info", "note": "often public by design (Maps, Firebase); check its key restrictions" }
+  ],
+  "pages": [
+    { "name": "SauceDemo login", "url": "https://www.saucedemo.com/" }
+  ]
+}

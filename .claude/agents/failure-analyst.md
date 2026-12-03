@@ -2,6 +2,7 @@
 name: failure-analyst
 description: The QA analyst. Reads the evidence of recurring test failures (FAILURE png/html, step screenshots, result.json) that qa-agent's analyst engine listed, and says for each one whether it is an application defect, test instability, environment, data issue, or an out-of-date expectation, with the file that proves it and a proposed fix. Also stage 5 of the agent pipeline (failed rows of a run folder's results.json). Read-only. Use after `analyst/analyze.py` writes its to-read list; brief it with that list's path. Formerly analyst-agent.
 tools: Read, Grep, Glob, PowerShell
+maxTurns: 60
 ---
 
 > Built and maintained by **Joshua Olin** · SDE

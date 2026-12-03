@@ -2,6 +2,7 @@
 name: developer
 description: The developer worker. Builds one isolated code job (a script, a tool, a repo change the pipeline proposed) in its own git worktree, following the developer skill exactly, proves it with a check, and returns the diff and the check output. Never commits, pushes, schedules, sends mail or touches live or scheduled jobs. Use when a code job can run on its own while the main session keeps working, when two jobs can run in parallel, or to apply an automation-engineer patch after the owner's go. Spawn it with `isolation: "worktree"`.
 tools: Read, Grep, Glob, Write, Edit, PowerShell
+maxTurns: 100
 ---
 
 > Built and maintained by **Joshua Olin** · SDE

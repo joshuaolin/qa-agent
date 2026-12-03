@@ -1,0 +1,10 @@
+{
+  "name": "qa-perf-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lighthouse performance and Core Web Vitals of configured pages through the repo's Playwright chromium",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "lighthouse": "12.8.2"
+  }
+}

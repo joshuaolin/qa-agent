@@ -2,6 +2,7 @@
 name: automation-engineer
 description: The automation engineer, stage 3 of the QA agent pipeline. Takes approved test case rows and the feature map, maps each row to the repo's existing automated checks, and writes the scripts for the rest (a one-time evidence script in the run folder, or a proposal for a repo spec). Never weakens a check: locators, waits and data only, and every repo change passes the assertion guard. Use for "i-automate mo yung test cases", "gawan mo ng script", "script these TCs", or the automation step of the pipeline.
 tools: Read, Grep, Glob, Write, Edit, PowerShell
+maxTurns: 150
 ---
 
 > Built and maintained by **Joshua Olin** · SDE

@@ -12,11 +12,16 @@ Two parts, because counting and judging are different jobs:
 ## Run it
 
 ```powershell
-python -B -I .claude\skills\qa\analyst\analyze.py . .claude\skills\qa\analyst\b2b.json <output folder>/QA-Trends-B2B-<date>.xlsx [since=2026-11-17] [top=5]
+python -B -I .claude\skills\qa\analyst\analyze.py . .claude\skills\qa\analyst\b2b.json <output folder>/QA-Trends-B2B-<date>.xlsx [since=2026-11-17] [top=5] [today=2026-12-03]
 ```
+
+`today=` only sets the date the quarantine's review dates are checked
+against (default: today).
 
 1. The engine writes the workbook and `qa-reports\analyst\b2b-to-read.json`
    (the top unread recurring failures; folders: the oldest + the 2 newest each).
+   A failure the quarantine holds is left out of it (see
+   [flaky-tests.md](flaky-tests.md) "Quarantine").
 2. Spawn **failure-analyst** with that file's path. It returns a JSON array.
 3. Save that array as `qa-reports\analyst\b2b-verdicts.json`. Merge it with
    earlier verdicts; match = label + signature key (`key`). Re-run the engine: column
@@ -31,9 +36,10 @@ reported to the owner. The fix belongs to whoever owns the data.
 
 | Sheet | Shows |
 | --- | --- |
-| Recurring failures | site, step, failure (numbers masked so repeats group), times, days, same failure at other sites in the same batch, likely cause, next step, verdict from evidence, link to the latest FAILURE png |
+| Recurring failures | site, step, failure (numbers masked so repeats group), times, days, same failure at other sites in the same batch, likely cause, next step, verdict from evidence, link to the latest FAILURE png, Quarantine (held, or why not held) |
 | Sites | per site: scheduled runs, passed 1st try, flaky, failed after retries, interrupted, attempts used, first-try % of completed runs, verdict (thresholds in the suite JSON: stable ≥ 90 % first try) |
 | Daily | site × day, coloured by the worst outcome that day |
+| Quarantine | every entry of the suite JSON's `quarantine` list: site, step, pattern, reason, case, review date, max per day, active or review overdue, failures held in this report |
 
 A scheduled run = one retry chain: attempts 1→3 of the same label within
 `chainGapMinutes`. That is how "flaky" is told apart from "broken".

@@ -20,5 +20,6 @@
     ["Timeout \\d+ms exceeded", "timing or app error modal (open FAILURE png)", "triage-failure.md: app modal vs slow site vs locator"],
     ["not found|no element|strict mode", "locator / wording drift", "fix the locator or wording in the page object"]
   ],
-  "unknown": ["unclassified", "triage-failure.md by hand, then add a cause pattern here"]
+  "unknown": ["unclassified", "triage-failure.md by hand, then add a cause pattern here"],
+  "quarantine": []
 }

@@ -2,6 +2,7 @@
 name: test-designer
 description: The test designer, stage 2 of the QA agent pipeline. Turns a feature map (baseline mode) or a ticket (delta mode) into test case rows for the team's TC workbook, high-risk areas first, each row traced to its requirement ID. Writes only tc_rows.json in the run folder; never executes, never edits the repo. Use for "gumawa ng baseline test cases", "design test cases for this area", "write test cases from the map", or the design step of the pipeline.
 tools: Read, Grep, Glob, Write
+maxTurns: 40
 ---
 
 > Built and maintained by **Joshua Olin** · SDE

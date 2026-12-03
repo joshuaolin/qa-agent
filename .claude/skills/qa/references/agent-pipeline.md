@@ -17,7 +17,7 @@ the workbook to `<ARTIFACTS_DIR>\TC-<KEY>.xlsx`.
 | 1b Update the map | the qa skill in the main session (the map's writer) | `explorer.json` | the feature map: `Last verified`, `Risk`, changed rows |
 | 2 Design | `test-designer` subagent | map, `explorer.json` or the ticket | `tc_rows.json` |
 | 3 Automate | `automation-engineer` subagent | `tc_rows.json`, map, suite | `coverage.json`, `run.cjs`, proposed patches |
-| 4 Run and report | scripts only, no LLM | `run.cjs`, the suite | `results.json`, suite Excel in `reports\`, `<ARTIFACTS_DIR>\TC-<KEY>.xlsx` via `testcase/write_tc.py`, `a11y\a11y-summary.md` via `a11y/a11y-check.cjs`, `coverage-gaps.md` via `coverage/gap-report.cjs` |
+| 4 Run and report | scripts only, no LLM | `run.cjs`, the suite | `results.json`, suite Excel in `reports\`, `<ARTIFACTS_DIR>\TC-<KEY>.xlsx` via `testcase/write_tc.py`, `a11y\a11y-summary.md` via `a11y/a11y-check.cjs`, `coverage-gaps.md` via `coverage/gap-report.cjs`; optional: `security\security-summary.md` via `security/security-check.cjs`, `perf\perf-summary.md` via `perf/perf-check.cjs` |
 | 5 Analyse failures | `failure-analyst` subagent | failed rows and their evidence | `verdicts-raw.json` (as returned) with a proposed `fix` per failure; `verdicts.json` if condensed |
 | 6 Report drafts | `qa-reporter` subagent | results, verdicts, the TC rows | `bug-drafts.json`; it returns the text of `report-drafts.md` (outcome, bug report drafts, owner questions, feedback summary) and the orchestrator saves it, because a subagent may not write a report file; a person sends them |
 | Gate | `reviewer-agent` | everything above | pass or ✗, ledger row |
@@ -58,6 +58,39 @@ requirement cell → the map row it came from.
 Set in each agent file's `model:` line. Change it there, not in a brief. If
 a cheaper stage's KPI drops ([agent-kpis.md](agent-kpis.md)), move it back
 to the session model.
+
+## Run budget per agent
+
+Each agent file has a `maxTurns:` line, about twice the most turns that
+agent used in a real run before 2026-12-03 (counted from the subagent
+transcripts).
+
+| Agent | maxTurns | Most turns seen |
+| --- | --- | --- |
+| app-explorer | 60 | 30 (GWS pilot stage 1) |
+| test-designer | 40 | 10 |
+| automation-engineer | 150 | 94 |
+| failure-analyst | 60 | 30 |
+| qa-reporter | 25 | 6 |
+| reviewer-agent | 120 | 77 |
+| developer | 100 | 28 |
+| ar-agent | 50 | 23 |
+
+When an agent reaches its limit, Claude Code stops it and returns its output
+with a note: "this agent stopped at its N-turn limit before finishing. The
+text below is PARTIAL output". Seen on Claude Code 2.1.335 on 2026-12-03,
+with a throwaway `.md` agent set to `maxTurns: 2`. The orchestrator then:
+
+1. Reads what came back and checks the stage's file, as for any stage.
+2. Resumes it once (SendMessage to the same agent) when the rest of the
+   work is clear and small.
+3. A second limit hit stops the stage: say so in the hand-over, with what
+   was done and what is left. Never raise `maxTurns` mid-run; change it in
+   the agent file after the owner's go.
+
+The budget caps turns, not tokens or money. The subagent frontmatter
+reference (https://code.claude.com/docs/en/sub-agents.md, read 2026-12-03)
+lists `maxTurns` and no token or cost field.
 
 ## Who edits repo code
 
@@ -100,5 +133,8 @@ pause. A switch that already happened leads the hand-over (case
 - KPIs from [agent-kpis.md](agent-kpis.md), measured on this run: rows the
   validator accepts, `run.cjs` first-run status, confirmed verdicts, review
   findings, the time each stage took.
+- The cost of the run, in the hand-over: one line per stage with the tokens,
+  tool uses and time from that agent's usage line (each finished agent
+  reports them), the run's total, and any stage that hit its `maxTurns`.
 - A failure the analyst calls an application defect goes to people as a bug
   report draft. The pipeline never posts to Jira.

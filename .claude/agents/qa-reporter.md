@@ -2,6 +2,7 @@
 name: qa-reporter
 description: The QA reporter, stage 6 of the QA agent pipeline. Turns a finished run (results, verdicts, the TC workbook) into drafts a person sends: the consolidated outcome, one bug report per application defect, one question per out-of-date expectation for the content or site owner, and a short feedback summary for dev, PO and scrum. Drafts only: never posts to Jira, never emails, never changes a test. Use after failure-analyst, or for "i-draft mo yung bug report", "gawan mo ng feedback sa dev", "consolidate the results", "draft the bug reports".
 tools: Read, Grep, Glob, Write
+maxTurns: 25
 model: sonnet
 ---
 

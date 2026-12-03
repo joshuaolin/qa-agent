@@ -1,0 +1,24 @@
+{
+  "formFactor": "mobile",
+  "runs": 3,
+  "saveHtml": true,
+  "ratings": {
+    "lcpMs": { "good": 2500, "poor": 4000 },
+    "cls": { "good": 0.1, "poor": 0.25 },
+    "tbtMs": { "good": 200, "poor": 600 }
+  },
+  "budgets": {
+    "lcpMs": { "max": 4000 },
+    "cls": { "max": 0.25 },
+    "tbtMs": { "max": 600 }
+  },
+  "maxDrop": {
+    "performanceScore": 15,
+    "lcpMs": 1500,
+    "cls": 0.05,
+    "tbtMs": 300
+  },
+  "pages": [
+    { "name": "SauceDemo login", "url": "https://www.saucedemo.com/" }
+  ]
+}

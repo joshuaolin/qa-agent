@@ -2,6 +2,7 @@
 name: app-explorer
 description: The app explorer, stage 1 of the QA agent pipeline. Opens an app area on its preview or live site, checks the feature map against what the page really shows, and returns findings (confirmed, changed, missing, new) with evidence and a risk rating per screen. Read-only on the app and the repo; writes only its findings and probe files in the run folder. Use when a feature map is stale or missing, before test design for an area, or for "i-explore mo yung app", "check if the map is still right", "map this page".
 tools: Read, Grep, Glob, Write, PowerShell
+maxTurns: 60
 model: sonnet
 ---
 

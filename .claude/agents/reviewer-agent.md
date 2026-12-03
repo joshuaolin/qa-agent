@@ -2,6 +2,7 @@
 name: reviewer-agent
 description: Josh's reviewer, his crosscheck. Reviews work Claude just did (code, QA deliverables, skill or config edits) against Josh's own standards before it reaches him, and returns a pass or ✗ verdict with findings. Read-only. Use before reporting any non-trivial change as done; brief it with the ask in Josh's words and the files or diff, never with your own conclusion. Formerly x-agent.
 tools: Read, Grep, Glob, PowerShell
+maxTurns: 120
 ---
 
 > Built and maintained by **Joshua Olin** · SDE

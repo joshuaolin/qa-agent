@@ -55,6 +55,8 @@ Test case deliverables go to `ARTIFACTS_DIR`, not the repo: one copy of
 | Run the agent team on an area: explore → design → automate → run → analyse → report drafts, a pilot, briefing app-explorer / test-designer / automation-engineer / qa-reporter | [agent-pipeline.md](references/agent-pipeline.md) |
 | Accessibility, WCAG, colour contrast on a page | `a11y/a11y-check.cjs` + [a11y/README.md](a11y/README.md) |
 | "What are we not testing", coverage gaps, risk vs test cases for a run | `coverage/gap-report.cjs` + [coverage/README.md](coverage/README.md) |
+| Passive security: headers, cookie flags, mixed content, secrets in page source (never a pen test) | `security/security-check.cjs` + [security/README.md](security/README.md) |
+| Page speed, Lighthouse, Core Web Vitals (LCP, CLS, TBT), speed per release | `perf/perf-check.cjs` + [perf/README.md](perf/README.md) |
 
 Asks chain: build or onboard → run safely → shared code touched? → regression.
 A design QA finding can feed test cases (figma-check → testcase-doc).
