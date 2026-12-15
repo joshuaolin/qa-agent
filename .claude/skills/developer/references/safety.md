@@ -16,6 +16,11 @@ the standing instruction.
 3. **Running processes.** Check that nothing scheduled is running before
    deleting outputs or restarting things:
    `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | select ProcessId, CommandLine`.
+4. **Scheduled jobs win.** Our interactive runs never delay a scheduled job
+   (case `directive-scheduled-jobs-first`). In a repo with
+   `utilities/schedule-guard.js`, run `node utilities\schedule-guard.js check`
+   before any browser or heavy run and wait on exit 3; elsewhere, read the
+   next run times of the owner's scheduled tasks and keep clear of them.
 
 ## Side effects: never while testing
 

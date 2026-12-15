@@ -114,6 +114,15 @@ that reaches real people while executing.
    to the expected value, painted with `testcase/table-painter.cjs`. A pass
    that rests on markup also gets such a table, because a picture can't show
    the tag. No test case goes into the workbook without evidence.
+   The evidence script never falls back to a plain `page.screenshot` when
+   `EvidenceShot.capture` throws (target not on the page, scroll timeout):
+   a plain shot has no URL strip, no red box and no mask, so it can show
+   personal data. Record the capture error and fail the run, then fix the
+   target. A script that reuses a saved login (storageState) reads the
+   token's expiry first (for a JWT, its `exp`) and signs in again if it
+   ends within the run. Every signed-in page read checks first that it did
+   not land on the login page, and fails the run if it did: a login page
+   scored as the page under test gives false Fails.
 3. **Compare.** Put the last step's shot next to the ticket image and the
    Expected Result and say concretely what matches and what differs. When a
    copy spec gives the expected text, compare both ways: every spec line is on
@@ -146,6 +155,9 @@ that reaches real people while executing.
 5. **Hand-over.** One line per row (ID, outcome, the screenshot to look at),
    the evidence folder path, and what could not be executed. The reviewer
    gives the final status and the feedback to dev / PO.
+   Before stating how long or how much was done (explore time, coverage),
+   list the whole run folder by write time and count every stage: probes,
+   app-explorer, exploration, verify, runs.
 
 If the same ticket area keeps coming back, offer to turn the throwaway script
 into a real spec ([new-page-automation.md](new-page-automation.md)).

@@ -34,6 +34,12 @@ Write files with the Write tool, never with PowerShell `Set-Content` or `Out-Fil
   map row in scope, record what you saw: the visible text, whether the map's
   locator still matches (and how many elements), and one screenshot.
 - Wait for content the map says arrives late; scroll lazy images into view.
+  On pages that load sections while scrolling, move the mouse to the middle
+  of the page first (`page.mouse.move`), then wheel (about 30 × 500 px): a
+  wheel with the mouse off the page loads nothing. Count only what is
+  visible after that pass, and before you report a section, heading or
+  button as missing, take a screenshot of that spot and check it (case
+  `url-only-poc-explore-was-map-check`).
 - Accept a cookie banner only through the selectors the repo already uses
   (`main/PagePreparer.js`).
 - Never click a final submit, order, booking or contact-send button.

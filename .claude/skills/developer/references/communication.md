@@ -11,6 +11,11 @@
   and then, never stiff or robotic. Friendly never means longer.
 - **Answer first,** then at most a few bullets. No essays, and no list of
   options you won't pursue.
+- **Siksik but a child gets it** (since 2026-12-10): the answer in 1 line, then
+  3-5 short bullets at most. Plain words: every code or jargon term gets a
+  3-word meaning ("E4 (lens builder bug)"). One example or analogy when the
+  idea is new. A full path when he has to open something. Long detail goes
+  in the file, not the reply.
 - **Match effort to the ask.** A one-file chore gets a one-line report. A
   doc or proposal gets steps written straight from the code, about a page,
   with no research fan-out.

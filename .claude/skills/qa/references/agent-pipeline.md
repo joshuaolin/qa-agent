@@ -112,6 +112,53 @@ builds the workbook with `write_tc.py`, and talks to the owner. A one- or two-ro
 ask may be done by the main session itself, with the same files and the same
 [testcase-doc.md](testcase-doc.md) rules.
 
+## URL-only mode (only a site URL)
+
+When the ask is a site URL with no ticket and no area ("eto yung website"),
+stage 1 runs `app-explorer` on the pages in scope, as in baseline mode
+(one browser at a time).
+
+Scope: the pages the site's feature map lists (homepage, header and footer,
+each tool and product page in it). The whole site only with a page list from
+the owner. The hand-over names the pages covered.
+
+The hand-over leads with the site's problems in plain words: what is wrong,
+where, how bad, and which test case found it. Then
+the questions for the owner. Process, gate rounds and cost go last (case
+`url-only-poc-explore-was-map-check`).
+
+A hand-over file for people is ONE workbook, with every screenshot inside
+it. Put a thumbnail in each row and the full-size copy on a Screenshots
+sheet, linked both ways. Never ship a side folder of images (case
+`directive-one-file-screenshots-inside`).
+
+Every screenshot in it shows the page URL in a strip on top and a red box
+with a short label on the exact problem, the same look as
+`testcase/evidence-shot.cjs`. A finding with no screenshot is a gap:
+capture one read-only before the hand-over, or say why there is none (case
+`explore-shots-unmarked-no-url`).
+
+Before sending it, run a redundancy check (case
+`directive-no-redundant-deliverable`):
+- One row per problem, never grouped by kind (typos, legal notes,
+  accessibility each get their own row). A finding with several problems,
+  or one problem on several pages, gets a row each. Only the same issue
+  seen on desktop and on the phone is one row (the owner, 2026-12-11: "go sa A,
+  okay lang isang row pag desktop at phone"). The redundancy check is for
+  tabs, tables and columns, not for issues (the owner: "ang redundant na
+  minention ko last time is yung mga tabs").
+- A row that compares with something ("the page it opens says…", "the index
+  calls it…", "note 5 says…") gives the reference in its own column: the URL,
+  where on the page, the exact quote, and a marked screenshot of it. Never
+  leave the reader to find the other half (case
+  `directive-compare-give-reference`).
+- Use 4 tabs or fewer: Summary, the items, Next steps (owner questions and
+  manual checks together), Screenshots.
+- The Summary gives the headline and the counts, never a copy of the item
+  table.
+- Leave out internal columns, codes and file paths.
+- Ask of every tab, table and column: can it be merged or dropped?
+
 ## Briefing a stage
 
 Give each subagent: the repo root (its paths are repo-relative), the run folder path, the app and site, the scope (map

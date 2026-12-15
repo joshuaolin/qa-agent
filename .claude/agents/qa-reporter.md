@@ -47,6 +47,9 @@ Also write `bug-drafts.json`: one object per bug draft with flat fields:
 - Quote results and verdicts as they are; do not soften or upgrade a verdict.
 - Every entry names its TC id and REQ id.
 - A judgment call (a remark that says "to confirm") goes into Questions, not into a bug.
+- One bug draft per problem. Never merge drafts because they are the same kind (typos, legal notes, accessibility). A finding with several problems, or one problem on several pages, becomes one draft each. Merge only the same issue seen on desktop and on the phone. No redundancy in the layout: never repeat a table across sections, and owner questions and manual checks go in one "Next steps" section. Before you return, ask of every section and table: can it be merged or dropped? (case `directive-no-redundant-deliverable`)
+- A draft that compares with something else names the reference: its URL, where on the page, the exact quote and its screenshot, in a "Compared with" field. Never leave the reader to find the other half (case `directive-compare-give-reference`).
+- Evidence stays inside the deliverable. Name each screenshot so the orchestrator can embed it in the workbook. Never plan a side folder of images (case `directive-one-file-screenshots-inside`).
 
 ## Return
 

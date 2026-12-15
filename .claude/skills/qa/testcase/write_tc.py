@@ -167,11 +167,14 @@ class Outcome:
         accepted = set(note.get("passLocales", []))
         fails = [r["locale"] for r in rows if r["status"] == "fail" and r["locale"] not in accepted]
         na = [r["locale"] for r in rows if r["status"] == "na"]
+        blocked_runs = [r["locale"] for r in rows if r["status"] == "blocked"]
         missing = [l for l in self.order if l not in {r["locale"] for r in rows}]
         if missing and blocked:
             status, summary = "Blocked", f"not executed on {', '.join(missing)}"
         elif fails:
             status, summary = "Failed", f"failed on {', '.join(fails)}"
+        elif blocked_runs:
+            status, summary = "Blocked", f"blocked on {', '.join(blocked_runs)}"
         else:
             status, summary = "Passed", f"passed on every {self.unit.lower()} run ({', '.join(r['locale'] for r in rows)})"
         if accepted:
@@ -232,13 +235,28 @@ class Summary:
     def cut(self, text):
         return text if len(text) <= self.MAX_REASON else text[:self.MAX_REASON - 1] + "…"
 
+    def parts(self, body):
+        out, depth, quoted, start = [], 0, False, 0
+        for at, char in enumerate(body):
+            if char == '"':
+                quoted = not quoted
+            elif not quoted and char == "(":
+                depth += 1
+            elif not quoted and char == ")":
+                depth = max(0, depth - 1)
+            elif not quoted and depth == 0 and body.startswith("; ", at):
+                out.append(body[start:at])
+                start = at + 2
+        out.append(body[start:])
+        return [p.strip() for p in out]
+
     def reason(self, details):
         found = {}
         for block in details.split(" || "):
             page = self.page.match(block)
             name = page.group(1) if page else None
             body = block[page.end():] if page else block
-            for part in (p.strip() for p in body.split("; ")):
+            for part in self.parts(body):
                 if part and self.issue.search(part):
                     pages = found.setdefault(self.segment(part), [])
                     if name:
@@ -448,6 +466,13 @@ class TcWriter:
             ref = str(dv.sqref)
             dv.sqref = openpyxl.worksheet.cell_range.MultiCellRange(f"J{FIRST_ROW}:J{last_row}" if ref.startswith("J") else f"B{FIRST_ROW}:C{last_row}")
 
+    def extend_counts(self, wb, last_row):
+        sheet_ref = f"'{self.SHEET}'!"
+        for row in wb["Dashboard"].iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and c.value.startswith("=") and sheet_ref in c.value:
+                    c.value = re.sub(r"(:\$?[A-Z]+\$?)(\d+)", lambda m: f"{m.group(1)}{max(int(m.group(2)), last_row)}", c.value)
+
     def ensure_closed(self):
         if (self.out.parent / f"~${self.out.name}").exists():
             raise SystemExit(f"{self.out.name} is open in Excel; close it first")
@@ -564,6 +589,7 @@ class TcWriter:
         last = FIRST_ROW + len(self.config["rows"]) - 1
         self.extend_validations(ws, last)
         self.extend_status_colors(ws, last)
+        self.extend_counts(wb, last)
         self.revision_history(wb)
         self.dashboard(wb, None if pending else today)
         wb.save(building)
@@ -573,7 +599,10 @@ class TcWriter:
         m, e = check[self.SHEET], check["Evidence"]
         rules = {str(cf.sqref) for cf in m.conditional_formatting}
         formulas = [c.value for c in check["Dashboard"]["B"] if isinstance(c.value, str) and c.value.startswith("=COUNTIF")]
-        print("header R:", m[f"R{HEADER_ROW}"].value, "| L/Q:", m[f"L{FIRST_ROW}"].value, m[f"Q{FIRST_ROW}"].value, "| dashboard COUNTIFs on the renamed sheet:", sum(f"'{self.SHEET}'!" in f for f in formulas), "/", len(formulas))
+        reach = min((int(n) for f in formulas for n in re.findall(r":\$?[A-Z]+\$?(\d+)", f)), default=0)
+        if reach < FIRST_ROW + count - 1:
+            raise SystemExit(f"Dashboard counts stop at row {reach}, but the last test case is on row {FIRST_ROW + count - 1}")
+        print("header R:", m[f"R{HEADER_ROW}"].value, "| L/Q:", m[f"L{FIRST_ROW}"].value, m[f"Q{FIRST_ROW}"].value, "| dashboard COUNTIFs on the renamed sheet:", sum(f"'{self.SHEET}'!" in f for f in formulas), "/", len(formulas), f"| counts reach row {reach}")
         for n in range(count):
             r = FIRST_ROW + n
             link = m[f"K{r}"].hyperlink.location if m[f"K{r}"].hyperlink else None
