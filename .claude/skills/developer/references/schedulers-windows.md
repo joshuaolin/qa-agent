@@ -17,6 +17,7 @@ his password) has run; check with `Get-ScheduledTask -TaskPath '\automation\'`:
 | LoginHealthMonitor | `node utilities\login-health-scheduler.js --once` in login-health-only | 08:00 every 30 min, last cycle 20:30 |
 | LoginJiraComment | `node utilities\login-jira-scheduler.js --once` | 20:45 Mon-Fri |
 | run-b2b-sanity-checks-am / -pm | `node utilities\b2b-scheduler.js --once --batch AM` / `NOON` | 08:30 / 11:30 |
+| NetworkNotice | `wscript.exe utilities\hidden.vbs network-notice.ps1 <notice file>` (Interactive, no window) | no trigger; NetworkGuard starts it when a wait on the mail relay begins (VPN toast) |
 
 Rules for every task:
 

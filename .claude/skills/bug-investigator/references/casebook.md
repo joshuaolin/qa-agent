@@ -34,6 +34,7 @@ date: YYYY-MM-DD
 area: <repo / site / suite / file / "communication">
 type: bug | mistake | correction | directive
 skill: <the skill whose work it was: developer | qa | bug-investigator | reviewer-agent | failure-analyst | ar-agent> (older cases say qa-agent: the same skill)
+scope: project: <project> | agent: <agent or skill> | both, e.g. "project: SG UAT; agent: app-explorer"
 ---
 
 Nangyari:  <what happened, one or two lines>
@@ -50,14 +51,20 @@ Keep it short. The story fits in five lines or it isn't one case.
 The rule only prevents a repeat if it's read at the moment it matters, so
 put it where that moment loads it:
 
+First decide the scope. A **project** lesson is true only for that app: its
+accounts, data, blockers, quirks and selectors. An **agent** lesson is how
+an agent works on any app. A case that is both gets one line in each place.
+
 | Rule is about | Write it into |
 | --- | --- |
+| One project only (its accounts, data, blockers, quirks, selectors) | that project's qa `references/lessons/<project>.md`: one dated line plus the case name |
+| How one agent works, on any app | that agent's `.claude/agents/<name>.md`, or the skill reference it follows |
 | Understanding the ask, replies, handover | developer `in-your-own-words.md` or `communication.md` |
 | Code style, structure | developer `code-style.md` |
 | Changes, deletes, side effects, test runs | developer `safety.md` |
 | A suite, site, locator, Figma or test case flow | the matching qa reference |
 | How to investigate | this skill's `investigate.md` |
-| Only this one area, nowhere general | stays in the case, `not promoted` |
+| Only this one case, nowhere general and no project | stays in the case, `not promoted` |
 
 reviewer-agent reviews every promotion first; Josh's go is still what applies it:
 

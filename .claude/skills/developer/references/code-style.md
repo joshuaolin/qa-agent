@@ -79,6 +79,27 @@ back as `â†’`. `-replace` ignores case, so `"Locale"` also hits `"locale"`.
   replace with `-creplace`, and write with
   `[IO.File]::WriteAllText(path, text, [Text.UTF8Encoding]::new($false))`.
 - Read JSON with `utf-8-sig` so a stray BOM can't break a run.
+- In a double-quoted PowerShell string, a variable followed by `:` is
+  written `${name}:`. `"$LASTEXITCODE: …"` reads as a drive-qualified
+  variable, and the parse error kills the whole script, not one line (case
+  `powershell-colon-after-variable`).
+
+## Gates and CLIs
+
+A gate is any script whose exit code decides whether something else runs
+(smoke, pre-flight, guard). Case `smoke-gate-false-ok-paths`.
+
+- **Pass only on a positive sign:** a call that answered, a page that
+  showed. "No bad sign seen" is not a pass.
+- **One meaning per exit code.** A crash or a half-written result gets its
+  own code, never the "go" code. Catch load errors too, not just `main()`.
+- **A STOP names whose fault it is:** local setup, this PC's network, or the
+  site, and "not checked" when the check itself could not run.
+- **Test every flag in the exact form the owner types it.** `npm run x
+  --force` without `--` is eaten by npm into `npm_config_force`; read both.
+- **State counts from the script's own output**, never from memory.
+- Before writing a gate or a CLI, search the casebook for its flags, its
+  network handling and its waits.
 
 ## Shape of a finished change
 

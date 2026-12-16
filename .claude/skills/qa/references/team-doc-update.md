@@ -18,6 +18,8 @@ Tools live in `docs-kit/` (run everything from the repo root):
 | `scripts/patch_diagrams.py <workdir> <vN-diagrams.json>` | Writes `<workdir>\diagrams.html` from the last version's html (`from`) plus exact `[old, new]` swaps (`changes`); each `old` must match once, or it stops |
 | `templates/edit_config.example.json` | A real doc update as data: `templates` (element indices to clone, picked with `docx_body.py`) and `operations` |
 | `templates/diagrams.example.html` | Plain diagram style: light card, teal heading, boxes and arrows, status tags. No robot or person figures |
+| `scripts/one_page_report.py <report.json> <out.docx>` | A one-page report built from data (see "One-page report" below) |
+| `templates/one_page_report.example.json` | The SG UAT report of 2026-12-14 as data: copy it and change only the values |
 
 Operations (`docx_edit.py`), each found by exact paragraph text:
 `set_text` (`at`, or `after` + `offset`; optional `style`), `append_text`,
@@ -48,6 +50,35 @@ cell (no `<w:t>`) stops the engine: pick a filled row as the template.
 `replace_row` on a row that has a blank cell stops too: type something in
 that cell in Word first. A row must have
 exactly as many values as the template row has cells, or the engine stops.
+
+## One-page report
+
+A one-page report the owner presents (a run, an explore, a pilot) uses one look
+(case `directive-one-page-report-format`, his "goods take note sa gantong
+format ha", 2026-12-15). Build it with `one_page_report.py` from a JSON copy
+of the example; never restyle by hand.
+
+- **Arial throughout.** Letter page, 0.9" top and bottom margins, 1" sides.
+- **Title** 18 pt bold dark blue `1F3864`. Under it one 9.5 pt gray line
+  (site · date) with a dark blue rule below.
+- **Section labels are real Heading 2** (12.5 pt bold dark blue), never
+  enlarged text or manual line breaks.
+- Section kinds in the JSON:
+  - `key_values`: key figures (time, coverage) as a borderless label/value
+    list: gray label, bold value, an optional gray note, a thin line between rows.
+  - `tiles`: result counts side by side, a big number, a colored top bar and
+    a light fill. `kind` is `passed` (green), `failed` (red), `blocked`
+    (orange) or `total` (blue).
+  - `notes`: a real numbered list with dark blue bold numbers.
+  - `table`: dark blue header, white bold text, zebra rows. `widths` lists
+    every column but the last (it takes the rest); `bold_column` is the
+    0-based column in bold (the duration).
+- When the owner has edited the report themselves, keep their content and order. Tidy
+  wording only where it repeats or reads wrong, and list each change in the
+  hand-over.
+- Check with `check_docx.py` (it reports "png content type missing" on a
+  report with no image; that line alone is not a problem), then read the
+  Downloads copy back.
 
 ## Steps
 

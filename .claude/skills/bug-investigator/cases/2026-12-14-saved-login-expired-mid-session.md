@@ -4,6 +4,7 @@ date: 2026-12-14
 area: qa / one-off TC evidence scripts that reuse a saved login (storageState)
 type: mistake
 skill: qa
+scope: project: SG UAT (token lasts 4 h); agent: qa (check a saved login's expiry before a run)
 ---
 
 Nangyari:  TC-SGUAT run 5 (home phase, 17:31) recorded TC-12, 22, 27 and 56 as FAIL. The tiles showed "?", the footer and the logo were "not found", and there were 3 shot errors. The page was not broken: the saved login (auth\sg-uat-state.json, saved 13:14) holds an authtoken JWT that is valid for only 4 hours (exp 17:14), so every signed-in page went to /auth/login. The DOM probe at 17:12 still worked, which hid the problem. In the same run, flows.cjs RowSet set `this.run = run` in its constructor, which shadowed the subclass method `run(browser)`: "(intermediate value).run is not a function".

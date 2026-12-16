@@ -4,6 +4,7 @@ date: 2026-12-15
 area: one-page Word reports the owner presents (a run, an explore, a pilot)
 type: directive
 skill: qa
+scope: agent: qa
 ---
 
 Nangyari:  The owner edited the SG UAT one-page report personally. The owner used labels with "=", manual line breaks, and labels made bigger instead of real headings, then asked "linisin mo nalang format hehe pangit tignan e". I rebuilt it with the same content and order in a clean layout. The owner said "goods take note sa gantong format ha".
@@ -18,6 +19,6 @@ Rule:      A one-page report the owner presents uses this look, and keeps the ow
            (6) Notes are a real numbered list with dark blue bold numbers.
            (7) The stage table has a dark blue header with white bold text, light zebra rows, thin gray row lines, and the duration column in bold.
            (8) Tidy the owner's wording only where it repeats or reads wrong, and list every wording change in the hand-over.
-           Start from build_clean_report.py: change only the data in body().
+           Build it with qa docs-kit/scripts/one_page_report.py from a copy of templates/one_page_report.example.json: change only the data.
 Short:     One-page report look: Arial, dark blue title + gray site/date line, real Heading 2s, label/value list, colored result tiles, numbered notes, dark-blue-header zebra table; keep the owner's content.
-Promoted:  not yet (directive only, loaded every session); proposed: qa docs-kit/scripts/one_page_report.py + a section in references/team-doc-update.md
+Promoted:  2026-12-15, qa docs-kit/scripts/one_page_report.py + templates/one_page_report.example.json (same bytes as build_clean_report.py, all 9 parts) + references/team-doc-update.md "One-page report" (the owner's go: "proceed mo yan lahat"); still loaded every session as a directive

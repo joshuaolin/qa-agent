@@ -4,6 +4,7 @@ date: 2026-12-14
 area: qa / exploratory reporting (how long, how much was done)
 type: mistake
 skill: qa
+scope: agent: qa
 ---
 
 Nangyari:  The owner asked how long the SG UAT site was explored. I said "18 minutes", reading only the app-explorer files (`explore-*.json`, 11:37-11:55). I missed the exploratory-tester run in `explore\portal\` (14 sessions, 12:01-12:16, 12 findings), the verify pass (12:17-12:21) and the login and catalog probes (10:56-11:36). The owner doubted it ("weh 18min mo lang inexplore?").

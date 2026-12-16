@@ -1,0 +1,57 @@
+{
+  "title": "B2B: exploratory test and test case run",
+  "subtitle": "SG UAT (uat.essilor-order.com/sg) · 2026-12-14",
+  "author": "QA Engineer",
+  "created": "2026-12-15",
+  "sections": [
+    {
+      "kind": "key_values",
+      "heading": "How the work was done",
+      "items": [
+        ["Total agent time", "About 7 h", "10:56–13:51 and 17:12–21:24"],
+        ["Exploring (stages 1 to 4)", "1 h 25 min"],
+        ["Designing", "9 min"],
+        ["Running and reviewing", "5 h 33 min"],
+        ["Coverage", "40% of the site, 30% of the order flow", "blocked by the Order menu and catalog"]
+      ]
+    },
+    {
+      "kind": "tiles",
+      "heading": "Test case result",
+      "items": [
+        {"kind": "passed", "label": "Passed", "value": 26},
+        {"kind": "failed", "label": "Failed", "value": 19},
+        {"kind": "blocked", "label": "Blocked", "value": 14},
+        {"kind": "total", "label": "Total", "value": 59}
+      ]
+    },
+    {
+      "kind": "notes",
+      "heading": "Notes",
+      "items": [
+        "Order Account list empty: none of the 3 accounts has a catalog, so no order (TC-34).",
+        "No Order menu: the top bar shows only “Track” (TC-23).",
+        "Typed addresses can hang on “Just a moment” for over 90 s (TC-32, TC-49).",
+        "Catalog API 502 from 11:02 to about 13:40; Retry only goes home (TC-27 to 30).",
+        "Minor: raw keys on Forgot Password, phone overlap, lost search term, © 2022 footer."
+      ]
+    },
+    {
+      "kind": "table",
+      "heading": "Summary",
+      "header": ["Stage", "Agent", "Took", "Output"],
+      "widths": [2650, 2350, 1250],
+      "bold_column": 2,
+      "rows": [
+        ["1. Login checks", "qa", "40 min", "Login OK, catalog API 502"],
+        ["2. App map", "app-explorer", "18 min", "10 screen probes"],
+        ["3. Exploratory test", "exploratory-tester", "20 min", "14 sessions, 12 findings"],
+        ["4. Recheck findings", "qa", "4 min", "Findings rechecked"],
+        ["5. Test design", "test-designer", "9 min", "59 test cases"],
+        ["6. Scripts, first run", "qa", "27 min", "59 cases run"],
+        ["7. Review, reruns", "reviewer-agent, qa", "53 min", "Review 1, runs 2 to 4"],
+        ["8. Reruns, review", "qa, reviewer-agent", "4 h 12 min", "Runs 5 to 13, reviews 2 to 4"]
+      ]
+    }
+  ]
+}

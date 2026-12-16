@@ -159,11 +159,40 @@ Before sending it, run a redundancy check (case
 - Leave out internal columns, codes and file paths.
 - Ask of every tab, table and column: can it be merged or dropped?
 
+## Smoke before the app is opened
+
+A site with a smoke entry (`resources/smoke-sites.js`) gets
+`npm run smoke -- <site>` before stage 1 (explore) and again before stage 4
+(run). The gate reruns it only when the last good smoke is more than an hour
+old, and `--force` reruns it after a deploy or a failure that looks like the
+environment. Exit 2 (STOP) or 5 (the smoke could not run) means no stage
+opens the app: the hand-over leads with the problem and its evidence, not with
+test results, and blames the site only when the `cause:` line says "site", not
+"PC network". Exit 1
+(WARN) goes ahead, and its warnings go in the hand-over. A site with no smoke
+entry yet gets one when it is first explored ([tests/Smoke/README.md](../../../../tests/Smoke/README.md) "Add a site").
+
 ## Briefing a stage
 
 Give each subagent: the repo root (its paths are repo-relative), the run folder path, the app and site, the scope (map
 rows or ticket), the environment URL, and the evidence folder. Never your
 conclusion. Read its file before the next stage starts.
+
+Every explore brief (app-explorer, exploratory-tester) says in so many words
+that opening a page or menu is a read and is allowed; only saving,
+submitting, toggling or typing is forbidden. "Don't change settings" must
+never turn into "don't open the page". Settings, account and profile pages
+get opened and read: every field, tab and button, a marked screenshot, and
+the read-only sub-pages. Each Save or Update button, and each change that
+would go through, is listed as "not exercised (would change the account)"
+(cases `directive-explore-settings-without-saving`,
+`explore-gaps-not-closed-before-design`).
+
+Between stage 1 and stage 2, go through app-explorer's not-explored list one
+item at a time. Open each one read-only, or name it in the hand-over as not
+covered and say why; test-designer never inherits an open gap. A header or
+footer probe that finds 0 controls is not coverage: list the controls by
+screen position and page text first.
 
 A subagent file added in the current session may not be listed as an agent
 type right away (in the 2026-12-01 pilot it was listed about 10 minutes

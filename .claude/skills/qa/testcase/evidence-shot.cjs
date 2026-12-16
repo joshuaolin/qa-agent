@@ -38,6 +38,9 @@ class EvidenceShot {
       Object.assign(tag.style, { position: 'absolute', left: '-3px', top: '-26px', background: '#E00000', color: '#fff', font: 'bold 13px Arial', padding: '3px 8px', borderRadius: '3px', whiteSpace: 'nowrap' });
       frame.appendChild(tag);
       document.body.appendChild(frame);
+      if (box.top + scrollY < 30) tag.style.top = `${box.height + 12}px`;
+      const overflow = tag.getBoundingClientRect().right - document.documentElement.clientWidth + 4;
+      if (overflow > 0) tag.style.left = `${-3 - overflow}px`;
       return { y: box.top + scrollY, height: box.height };
     }, label);
   }

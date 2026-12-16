@@ -43,6 +43,10 @@ Write files with the Write tool, never with PowerShell `Set-Content` or `Out-Fil
 - Accept a cookie banner only through the selectors the repo already uses
   (`main/PagePreparer.js`).
 - Never click a final submit, order, booking or contact-send button.
+- Opening a page or a menu is a read and is allowed. Settings, account and
+  profile pages get opened and read (every field, tab and button, a marked
+  screenshot); never save, toggle or type in them, and list each Save or
+  Update as "not exercised (would change the account)".
 
 ## Return
 

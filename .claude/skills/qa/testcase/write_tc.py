@@ -503,9 +503,10 @@ class TcWriter:
                 clone.priority = priority
                 ws.conditional_formatting.add(f"J{r}", clone)
 
-    def dashboard(self, wb, today):
+    def dashboard(self, wb, dates):
         ws = wb["Dashboard"]
-        ws["A10"], ws["F10"], ws["G10"], ws["D12"] = self.config["project"], today, today, self.AUTHOR if today else None
+        first, last = (min(dates), max(dates)) if dates else (None, None)
+        ws["A10"], ws["F10"], ws["G10"], ws["D12"] = self.config["project"], first, last, self.AUTHOR if dates else None
         if self.config.get("dashboardPrecondition"):
             ws["A12"] = self.config["dashboardPrecondition"]
         ws["F10"].number_format = ws["G10"].number_format = "yyyy-mm-dd"
@@ -525,6 +526,7 @@ class TcWriter:
         building = self.out.with_name(f"{self.out.stem}.building{self.out.suffix}")
         try:
             self.build(building)
+            self.counts_reach(openpyxl.load_workbook(building), len(self.config["rows"]))
         except BaseException:
             building.unlink(missing_ok=True)
             raise
@@ -548,6 +550,7 @@ class TcWriter:
         for col, width in {**self.WIDTHS, **self.config.get("widths", {})}.items():
             ws.column_dimensions[col].width = width
         cut = []
+        run_dates = []
         pending = self.config.get("notExecuted")
         for n, row in enumerate(self.config["rows"]):
             r = FIRST_ROW + n
@@ -561,6 +564,8 @@ class TcWriter:
                 sheet.add(tc_id, lines, evidence)
                 actual = summary.text(lines, tc_id)
             self.copy_style(ws, STYLE_ROW, r)
+            ran = datetime.date.fromisoformat(row["runDate"]) if row.get("runDate") else today
+            run_dates.append(ran)
             data = Itemized(tc_id, "data").items(row["data"]) + self.config.get("dataCommon", [])
             expected = Itemized(tc_id, "expected").bullets(row["expected"])
             values = {
@@ -568,7 +573,7 @@ class TcWriter:
                 "D": tc_id, "E": precondition,
                 "F": row["name"], "G": Itemized(tc_id, "data").bullets([d.replace("{locales}", self.config["locales"]) for d in data]), "H": row["steps"],
                 "I": expected, "J": status, "K": actual, "L": self.AUTHOR,
-                "M": remark, "O": None if pending else today, "P": None if pending else today, "Q": None if pending else self.AUTHOR,
+                "M": remark, "O": None if pending else ran, "P": None if pending else ran, "Q": None if pending else self.AUTHOR,
             }
             for col, value in values.items():
                 ws[f"{col}{r}"] = value
@@ -591,17 +596,22 @@ class TcWriter:
         self.extend_status_colors(ws, last)
         self.extend_counts(wb, last)
         self.revision_history(wb)
-        self.dashboard(wb, None if pending else today)
+        self.dashboard(wb, [] if pending else run_dates)
         wb.save(building)
+
+    @staticmethod
+    def counts_reach(check, count):
+        formulas = [c.value for c in check["Dashboard"]["B"] if isinstance(c.value, str) and c.value.startswith("=COUNTIF")]
+        reach = min((int(n) for f in formulas for n in re.findall(r":\$?[A-Z]+\$?(\d+)", f)), default=0)
+        if reach < FIRST_ROW + count - 1:
+            raise SystemExit(f"Dashboard counts stop at row {reach}, but the last test case is on row {FIRST_ROW + count - 1}")
+        return formulas, reach
 
     def verify(self, count):
         check = openpyxl.load_workbook(self.out)
         m, e = check[self.SHEET], check["Evidence"]
         rules = {str(cf.sqref) for cf in m.conditional_formatting}
-        formulas = [c.value for c in check["Dashboard"]["B"] if isinstance(c.value, str) and c.value.startswith("=COUNTIF")]
-        reach = min((int(n) for f in formulas for n in re.findall(r":\$?[A-Z]+\$?(\d+)", f)), default=0)
-        if reach < FIRST_ROW + count - 1:
-            raise SystemExit(f"Dashboard counts stop at row {reach}, but the last test case is on row {FIRST_ROW + count - 1}")
+        formulas, reach = self.counts_reach(check, count)
         print("header R:", m[f"R{HEADER_ROW}"].value, "| L/Q:", m[f"L{FIRST_ROW}"].value, m[f"Q{FIRST_ROW}"].value, "| dashboard COUNTIFs on the renamed sheet:", sum(f"'{self.SHEET}'!" in f for f in formulas), "/", len(formulas), f"| counts reach row {reach}")
         for n in range(count):
             r = FIRST_ROW + n
