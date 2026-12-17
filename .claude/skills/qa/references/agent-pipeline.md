@@ -48,16 +48,21 @@ requirement cell → the map row it came from.
 
 | Stage | Model | Why |
 | --- | --- | --- |
-| 1 app-explorer | `sonnet` | walks pages and records what it sees; most of the work is browsing |
+| 1 app-explorer | `sonnet` | walks pages and records what it sees; most of the work is browsing; A/B 2026-12-17: Sonnet 18/25 vs Opus 19/25 (the Opus arm read the answer key first, so not blind), no material difference |
 | 2 test-designer | session model | the quality of the test cases decides everything after it |
 | 3 automation-engineer | session model | writes and fixes code |
 | 5 failure-analyst | session model | judges cause from evidence; a wrong verdict is costly |
-| 6 qa-reporter | `sonnet` | rewrites verdicts and results that already exist |
+| 6 qa-reporter | `opus` | its drafts go to dev and owners; A/B 2026-12-17: Sonnet 18/25 vs Opus 22/25 (Sonnet missed a reference shot, wrote a draft that cannot stand alone), and a gate round to fix that costs more than Sonnet saves |
 | Gate reviewer-agent | session model | independent check |
 
 Set in each agent file's `model:` line. Change it there, not in a brief. If
 a cheaper stage's KPI drops ([agent-kpis.md](agent-kpis.md)), move it back
-to the session model.
+to the session model. The scores in the Why column come from a Sonnet-vs-Opus
+A/B on 2026-12-17, same brief and inputs per pair. reviewer-agent judged the
+test-designer, automation-engineer, qa-reporter and app-explorer pairs blind,
+except the Opus app-explorer arm, which read the answer key first:
+test-designer Sonnet 15/25 vs Opus 22/25, automation-engineer 16/25 vs 23/25,
+the other two as above.
 
 ## Run budget per agent
 
