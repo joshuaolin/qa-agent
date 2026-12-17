@@ -11,4 +11,4 @@ Dahilan:   I treated "a screenshot of our own localhost page for a slide" as not
 Ayos:      Nothing to undo; the batch passed. Told the owner in the same reply.
 Rule:      Every browser launch counts as a browser run, headless or not, whatever the URL (localhost, a deck screenshot, a probe): run `node utilities\schedule-guard.js check` first and do not start unless it is clear.
 Short:     Any browser launch, even a localhost screenshot, runs schedule-guard check first; not clear = wait.
-Promoted:  (pending the owner's go) qa references/run-safely.md "Scheduled jobs always win": add "any browser launch, including localhost screenshots".
+Promoted:  2026-12-17, qa references/run-safely.md "Scheduled jobs always win": every browser launch counts, headless or not, whatever the URL (the owner's go: "sige go, proceed mo yung top 3")

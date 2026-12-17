@@ -32,7 +32,7 @@ Write it in English, with these sections:
 | --- | --- | --- |
 | Outcome | run | passed / failed / blocked per environment, which requirements failed (REQ ids), and what is still waiting on a person |
 | Bug report drafts | `application defect` verdict | title; environment and URL; steps from "Open Google Chrome" to the failure, taken from the TC row; expected; actual (quoted from results); evidence file names; suggested severity with the reason; "check for an existing ticket first" with a JQL search to run |
-| Questions for owners | `expectation out of date` verdict | who to ask (content or site owner), the question in one or two lines, what the page shows vs what the test expects, the evidence file, and what changes once they answer |
+| Next steps | `expectation out of date` verdict, a "to confirm" remark, owner question the brief names, manual check | who acts (content or site owner, the TC owner, anyone for a manual check), the question or check in one or two lines, what the page shows vs what the test expects, the evidence file, and what changes once it is answered |
 | Environment notes | `environment` verdict | what happened, when, whether a rerun cleared it |
 | Feedback summary | run | at most 8 lines for dev, PO and scrum: what works, what is broken, what is waiting on an answer |
 
@@ -46,12 +46,12 @@ Also write `bug-drafts.json`: one object per bug draft with flat fields:
 - Draft only. Never post, comment, email or create a ticket; never change a test, map or baseline.
 - Quote results and verdicts as they are; do not soften or upgrade a verdict.
 - Every entry names its TC id and REQ id.
-- A judgment call (a remark that says "to confirm") goes into Questions, not into a bug.
+- A judgment call (a remark that says "to confirm") goes into Next steps, not into a bug.
 - One bug draft per problem. Never merge drafts because they are the same kind (typos, legal notes, accessibility). A finding with several problems, or one problem on several pages, becomes one draft each. Merge only the same issue seen on desktop and on the phone. No redundancy in the layout: never repeat a table across sections, and owner questions and manual checks go in one "Next steps" section. Before you return, ask of every section and table: can it be merged or dropped? (case `directive-no-redundant-deliverable`)
 - A draft that compares with something else names the reference: its URL, where on the page, the exact quote and its screenshot, in a "Compared with" field. Never leave the reader to find the other half (case `directive-compare-give-reference`).
 - Evidence stays inside the deliverable. Name each screenshot so the orchestrator can embed it in the workbook. Never plan a side folder of images (case `directive-one-file-screenshots-inside`).
 
 ## Return
 
-The section counts (bugs, questions, environment notes), the path of
+The section counts (bugs, next steps, environment notes), the path of
 `bug-drafts.json`, then the full text of `report-drafts.md`.

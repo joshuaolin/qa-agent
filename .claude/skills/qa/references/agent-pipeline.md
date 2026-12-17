@@ -19,7 +19,7 @@ the workbook to `<ARTIFACTS_DIR>\TC-<KEY>.xlsx`.
 | 3 Automate | `automation-engineer` subagent | `tc_rows.json`, map, suite | `coverage.json`, `run.cjs`, proposed patches |
 | 4 Run and report | scripts only, no LLM | `run.cjs`, the suite | `results.json`, suite Excel in `reports\`, `<ARTIFACTS_DIR>\TC-<KEY>.xlsx` via `testcase/write_tc.py`, `a11y\a11y-summary.md` via `a11y/a11y-check.cjs`, `coverage-gaps.md` via `coverage/gap-report.cjs`; optional: `security\security-summary.md` via `security/security-check.cjs`, `perf\perf-summary.md` via `perf/perf-check.cjs` |
 | 5 Analyse failures | `failure-analyst` subagent | failed rows and their evidence | `verdicts-raw.json` (as returned) with a proposed `fix` per failure; `verdicts.json` if condensed |
-| 6 Report drafts | `qa-reporter` subagent | results, verdicts, the TC rows | `bug-drafts.json`; it returns the text of `report-drafts.md` (outcome, bug report drafts, owner questions, feedback summary) and the orchestrator saves it, because a subagent may not write a report file; a person sends them |
+| 6 Report drafts | `qa-reporter` subagent | results, verdicts, the TC rows | `bug-drafts.json`; it returns the text of `report-drafts.md` (outcome, bug report drafts, next steps, environment notes, feedback summary) and the orchestrator saves it, because a subagent may not write a report file; a person sends them |
 | Gate | `reviewer-agent` | everything above | pass or ✗, ledger row |
 
 Stages 1, 2 and 3 start at autonomy L0 ([agent-kpis.md](agent-kpis.md)). The

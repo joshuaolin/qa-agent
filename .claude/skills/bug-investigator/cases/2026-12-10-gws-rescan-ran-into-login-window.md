@@ -11,4 +11,4 @@ Dahilan:   The guard is checked only at the start. The run time was a guess from
 Ayos:      Stopped the run at 15:31; no leftover browsers. Results so far are kept in qa-reports\TC-GWSPHEN\suite-2026-12-10\rescan-1510.log.
 Rule:      A background browser run that may not end 5 min before the next quiet window gets a watcher at start: a Monitor that runs `node utilities\schedule-guard.js check` every minute and stops the run the moment it is not clear. Never rely on an estimated duration.
 Short:     Background browser run near a quiet window: start a guard watcher (Monitor + schedule-guard check), stop on not-clear; no duration guesses.
-Promoted:  (pending the owner's go) qa references/run-safely.md "Scheduled jobs always win"
+Promoted:  2026-12-17, qa references/run-safely.md "Scheduled jobs always win", Watch bullet (the owner's go: "sige go, proceed mo yung top 3")
