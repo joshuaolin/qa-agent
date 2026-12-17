@@ -11,4 +11,4 @@ Dahilan:   Not a content change. A rerun at 12:43 with GWS_FLOWS=F075,F076,F079 
 Ayos:      Nothing changed in the code. The new site keeps its baselines. Every flow passed against the baseline at least once (verify plus targeted rechecks); no full verify run has passed yet. Option for the owner's go (shared main/ code): give walkLandingWithRetries the same retryDelayMs wait the flows have.
 Rule:      Before you call a GWS verify failure a defect, rerun just the failed flows with GWS_FLOWS. An empty product card (no logo, no subtitle) or a blank ERROR shot that passes on the rerun is late content or a slow load, not a CMS change. Say so and count it as flaky.
 Short:     GWS verify fail: rerun failed flows (GWS_FLOWS) first; empty cards / blank shots that pass on rerun = late load, not a change.
-Promoted:  (pending the owner's go) qa references/flaky-tests.md or tests/GWS/README.md triage notes
+Promoted:  2026-12-17, tests/GWS/README.md "Running it" (re-run failed flows first) (the owner's go: "sige go, proceed mo yung top 3", 2026-12-17)

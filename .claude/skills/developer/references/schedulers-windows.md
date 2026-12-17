@@ -60,7 +60,9 @@ Rules for every task:
 
 ## A run that never started
 
-Check the task before the code:
+Open that day's `reports\logs\` first (bug-investigator investigate.md rule
+9): the log says why most skips happened. With no log, check the task before
+the code:
 
 ```powershell
 Get-ScheduledTask -TaskPath '\automation\' | Get-ScheduledTaskInfo | Select TaskName, LastRunTime, LastTaskResult, NextRunTime
@@ -72,6 +74,10 @@ Get-ScheduledTask -TaskPath '\automation\' | Get-ScheduledTaskInfo | Select Task
 - After a reboot or "no runs today", also check System event 1074 (who
   restarted the PC) and whether a Node process is alive:
   `Get-CimInstance Win32_Process -Filter "Name='node.exe'"`.
+- On a laptop, before blaming the lid or sleep settings, read the System log
+  for Kernel-Power 524, 42 and 107 and run `powercfg /batteryreport`. A
+  critical-battery hibernate looks like "it slept", but no setting fixes it:
+  only the charger does (case `login-jira-missed-battery-died`).
 
 ## The cycle code
 

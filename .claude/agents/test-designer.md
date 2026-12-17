@@ -42,6 +42,8 @@ script without asking you anything.
 ## Return
 
 Write `tc_rows.json` in the run folder (same keys as an earlier run's tc_rows.json:
-ticket, project, writtenBy `qa-agent`, executedBy `qa-agent`, precondition,
-locales, order, unit, rows, summary, dataCommon) and return a short list:
+ticket (the bare run key, `PROJ123` or `GWSPHEN`, no note after it: it
+becomes the evidence folder and every TC id), project, writtenBy
+`qa-agent`, executedBy `qa-agent`, precondition, locales, order, unit, rows,
+summary, dataCommon) and return a short list:
 seq, trace ID, name, priority, and which explorer row it came from.

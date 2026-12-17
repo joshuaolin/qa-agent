@@ -38,6 +38,12 @@ right answers.
    files, delegate the search and keep the conclusion. Don't guess instead.
 8. **Say "hindi ko pa alam" when you don't know.** Then say what you'd check
    next. Never present a guess as "the smoking gun".
+9. **A scheduled run that "didn't run" or left no comment: open that day's
+   logs first.** In repos with a `reports\logs\` folder, read that day's
+   `scheduler-batch-*-YYYYMMDD.log`, `b2b-*.log` and the run's report, and
+   answer from them. Task settings come only when the log is missing (case
+   `directive-check-reports-first`; the 2026-12-04 AM batch had skipped for
+   low memory, which only the log said).
 
 QA suite failures (B2B, GWS, checkers) also follow qa-agent's
 triage-failure.md for where the evidence lives and how to classify it.

@@ -183,6 +183,11 @@ Give each subagent: the repo root (its paths are repo-relative), the run folder 
 rows or ticket), the environment URL, and the evidence folder. Never your
 conclusion. Read its file before the next stage starts.
 
+The test-designer brief gives the run key bare: `ticket: GWSPHEN`, never
+`GWSPHEN (baseline POC, no ticket)`. `write_tc.py` and `gap-report.cjs` build
+the evidence folder and every `TC-<KEY>-<seq>` id from it, so a note there
+breaks them. Say "baseline, no ticket" in the scope line instead.
+
 Every explore brief (app-explorer, exploratory-tester) says in so many words
 that opening a page or menu is a read and is allowed; only saving,
 submitting, toggling or typing is forbidden. "Don't change settings" must
