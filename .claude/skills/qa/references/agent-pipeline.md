@@ -62,7 +62,9 @@ A/B on 2026-12-17, same brief and inputs per pair. reviewer-agent judged the
 test-designer, automation-engineer, qa-reporter and app-explorer pairs blind,
 except the Opus app-explorer arm, which read the answer key first. The
 Opus stages are pinned with `model: opus` so they stay on Opus when a
-session runs on a cheaper model.
+session runs on a cheaper model. A new model on the models page
+shows up at session start (model watch); how to run the next A/B:
+[model-ab.md](model-ab.md).
 
 ## Run budget per agent
 

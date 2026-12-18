@@ -53,6 +53,7 @@ Test case deliverables go to `ARTIFACTS_DIR`, not the repo: one copy of
 | How the agents are measured, "can we automate X now", what an agent may do alone | [agent-kpis.md](references/agent-kpis.md) |
 | A new app or website comes under test | [new-app-onboarding.md](references/new-app-onboarding.md) |
 | Run the agent team on an area: explore → design → automate → run → analyse → report drafts, a pilot, briefing app-explorer / test-designer / automation-engineer / qa-reporter | [agent-pipeline.md](references/agent-pipeline.md) |
+| Can an agent run on a cheaper or newer model, a model-watch line at session start, a Sonnet/Opus/Fable A/B | [model-ab.md](references/model-ab.md) |
 | Accessibility, WCAG, colour contrast on a page | `a11y/a11y-check.cjs` + [a11y/README.md](a11y/README.md) |
 | "What are we not testing", coverage gaps, risk vs test cases for a run | `coverage/gap-report.cjs` + [coverage/README.md](coverage/README.md) |
 | Passive security: headers, cookie flags, mixed content, secrets in page source (never a pen test) | `security/security-check.cjs` + [security/README.md](security/README.md) |

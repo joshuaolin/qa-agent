@@ -108,7 +108,8 @@ it opens a project, so there is nothing to copy:
    ```
    Type `/` and `/qa-agent` and `/developer` show up in the suggestions.
    If they don't, start a new session or reload the VS Code window.
-2. To use them in another project, copy the four folders under
+2. To use them in another project, copy the four skill folders and
+   `_tools/` (the model watch, step 5) under
    `.claude/skills/` into that project's `.claude/skills/` and
    `.claude/agents/reviewer-agent.md` into its `.claude/agents/`, or into
    `~/.claude/skills/` and `~/.claude/agents/` for every project. A copy
@@ -129,7 +130,9 @@ it opens a project, so there is nothing to copy:
    directives and latest lessons from `cases/`, and a prompt with bug or
    correction keywords reminds the agent to load bug-investigator. To get
    them in another project, copy `bug-investigator/` (with `cases/`) and the
-   `hooks` block of `.claude/settings.json` there. For every project, install
+   `hooks` block of `.claude/settings.json` there. That block also runs the
+   model watch (below): copy `_tools/model-watch/` too, or delete its entry
+   from the block. For every project, install
    the skill under `~/.claude/skills/` and put this in
    `~/.claude/settings.json` instead, with `<HOME>` replaced by your full
    home folder path (`args` are not expanded by a shell):
@@ -143,6 +146,25 @@ it opens a project, so there is nothing to copy:
    ```
    Memory (`MEMORY.md`) is per user and is not in the repo; the cases are
    what carries the standing rules over.
+
+   The same SessionStart block runs the model watch
+   (`.claude/skills/_tools/model-watch/model-watch.mjs hook`). Once a day it
+   reads the public Claude models page. When the page lists a model that is
+   not in `known` in `model-watch.config.json`, the session start says so
+   and points at `.claude/skills/qa/references/model-ab.md` for an A/B. It
+   changes no agent's model by itself. Offline it stays quiet, and it warns
+   after 7 days of failed reads. Its state is in
+   `%LOCALAPPDATA%\model-watch\` on Windows, and in `~/.claude/model-watch/`
+   where that variable is not set. A fresh clone flags the models the
+   maintainer has not yet decided on; `ack` them once you have. To install
+   it for every project, add
+   `{ "type": "command", "command": "node", "args": ["<HOME>/.claude/skills/_tools/model-watch/model-watch.mjs", "hook"], "timeout": 10 }`
+   to the SessionStart `hooks` in `~/.claude/settings.json` instead of the
+   project entry, with the folder copied to
+   `~/.claude/skills/_tools/model-watch/`. The alert points at
+   `.claude/skills/qa/references/model-ab.md` relative to the project, so
+   in a project without the `qa` skill, set `abProcedure` in
+   `model-watch.config.json` to where your copy of `model-ab.md` is.
 6. In Claude Code, type `/qa-agent` and describe the task in plain words.
 
 ## Expected repo layout
