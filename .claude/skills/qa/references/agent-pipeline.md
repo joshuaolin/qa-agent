@@ -49,6 +49,7 @@ requirement cell → the map row it came from.
 | Stage | Model | Why |
 | --- | --- | --- |
 | 1 app-explorer | `sonnet` | walks pages and records what it sees; most of the work is browsing; A/B 2026-12-17: Sonnet 18/25 vs Opus 19/25 (the Opus arm read the answer key first, so not blind), no material difference |
+| 1 exploratory-tester (URL-only runs) | `opus` | finds bugs with no script; A/B 2026-12-17: Opus found 4/4 planted bugs vs Sonnet 2/4 |
 | 2 test-designer | `opus` | the quality of the test cases decides everything after it; A/B 2026-12-17: Sonnet 15/25 vs Opus 22/25 |
 | 3 automation-engineer | `opus` | writes and fixes code; A/B 2026-12-17: Sonnet 16/25 vs Opus 23/25 |
 | 5 failure-analyst | `opus` | judges cause from evidence; a wrong verdict is costly; A/B 2026-12-18: same verdicts, Opus 16/20 vs Sonnet 14/20 (Sonnet gave prose without the label/key JSON stage 6 matches on, and called passed rows fine without opening their shots) |
@@ -62,7 +63,10 @@ A/B on 2026-12-17, same brief and inputs per pair. reviewer-agent judged the
 test-designer, automation-engineer, qa-reporter and app-explorer pairs blind,
 except the Opus app-explorer arm, which read the answer key first. The
 Opus stages are pinned with `model: opus` so they stay on Opus when a
-session runs on a cheaper model. A new model on the models page
+session runs on a cheaper model.
+The exploratory-tester pair was scored against planted bugs instead (its
+row). The maintainer's full results (2026-12-17, and the 2026-12-18
+failure-analyst and ar-agent pairs, both judged blind) are not in this repo. A new model on the models page
 shows up at session start (model watch); how to run the next A/B:
 [model-ab.md](model-ab.md).
 
@@ -75,6 +79,7 @@ transcripts).
 | Agent | maxTurns | Most turns seen |
 | --- | --- | --- |
 | app-explorer | 60 | 30 (GWS pilot stage 1) |
+| exploratory-tester | 80 | 80 (blind eval 2026-12-09: hit the limit, resumed once; a guard check plus a run took 2 turns a step then, the runner now checks the schedule itself) |
 | test-designer | 40 | 10 |
 | automation-engineer | 150 | 94 |
 | failure-analyst | 60 | 30 |
@@ -122,17 +127,34 @@ ask may be done by the main session itself, with the same files and the same
 ## URL-only mode (only a site URL)
 
 When the ask is a site URL with no ticket and no area ("eto yung website"),
-stage 1 runs `app-explorer` on the pages in scope, as in baseline mode
-(one browser at a time).
+stage 1 has two parts, one after the other (one browser at a time,
+[run-safely.md](run-safely.md) "Lean"; each launch through
+`schedule-guard.js run`):
+
+- **1 Explore the map**: `app-explorer` checks the map (or writes a first
+  one) for the pages in scope, as in baseline mode.
+- **1e Explore for bugs**: the `exploratory-tester` subagent, one page group
+  at a time (for example homepage and navigation, the main tool, search,
+  product pages, mobile), each with a goal and its own folder
+  `qa-reports\TC-<KEY>\explore\<group>\`. It returns `findings.json` drafts.
 
 Scope: the pages the site's feature map lists (homepage, header and footer,
 each tool and product page in it). The whole site only with a page list from
 the owner. The hand-over names the pages covered.
 
+Before the hand-over, the orchestrator reruns the steps of every exploratory
+finding once. A finding that reproduces goes to stage 6 with the scripted
+failures and becomes a bug report draft (marked "found by exploratory
+testing"); one that does not is listed as not reproduced. A finding a
+scripted test case already covers is merged into that case's result.
+
 The hand-over leads with the site's problems in plain words: what is wrong,
-where, how bad, and which test case found it. Then
+where, how bad, and whether a test case or the exploration found it. Then
 the questions for the owner. Process, gate rounds and cost go last (case
 `url-only-poc-explore-was-map-check`).
+
+The rules for every deliverable are in [deliverables.md](deliverables.md);
+the lines below are the URL-only workbook's own layout on top of them.
 
 A hand-over file for people is ONE workbook, with every screenshot inside
 it. Put a thumbnail in each row and the full-size copy on a Screenshots

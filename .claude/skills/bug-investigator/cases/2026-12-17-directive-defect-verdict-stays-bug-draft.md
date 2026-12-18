@@ -4,6 +4,7 @@ date: 2026-12-17
 area: stage 6 report drafts (qa-reporter), application defect verdicts whose TC remark says "to confirm"
 type: directive
 skill: qa
+scope: agent: qa-reporter
 ---
 
 Nangyari:  In the 2026-12-17 qa-reporter A/B, nearly every defect row's Remarks said "to confirm with the content owner", while the failure analyst's verdict was `application defect`. qa-reporter.md's rule "a 'to confirm' remark goes into Next steps, not into a bug" would have pushed 8 of 10 defects out of the bug drafts. Both arms kept them as bug drafts against that rule, and the blind reviewer asked which rule wins. The owner: "bug draft na lang, ilagay yung reservation sa loob".

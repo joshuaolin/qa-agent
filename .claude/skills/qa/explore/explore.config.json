@@ -1,0 +1,13 @@
+{
+  "headless": true,
+  "viewport": { "width": 1440, "height": 900 },
+  "stepTimeoutMs": 15000,
+  "settleMs": 800,
+  "fullPage": false,
+  "maxTextChars": 4000,
+  "maxControls": 60,
+  "blockMethods": [],
+  "allowRequests": [],
+  "refuseClickWords": [],
+  "refuseUrlWords": []
+}

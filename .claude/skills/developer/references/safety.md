@@ -18,9 +18,14 @@ the standing instruction.
    `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | select ProcessId, CommandLine`.
 4. **Scheduled jobs win.** Our interactive runs never delay a scheduled job
    (case `directive-scheduled-jobs-first`). In a repo with
-   `utilities/schedule-guard.js`, run `node utilities\schedule-guard.js check`
-   before any browser or heavy run and wait on exit 3; elsewhere, read the
-   next run times of the owner's scheduled tasks and keep clear of them.
+   `utilities/schedule-guard.js`, start any browser or heavy run through
+   `node utilities\schedule-guard.js run --minutes N --max-wait 0 -- <command>`
+   and wait on exit 10 (not clear); elsewhere, read the
+   next run times of the owner's scheduled tasks and keep clear of them. A
+   copy of a runner in a scratch folder with no guard of its own is still a
+   browser launch: start it inside the repo guard's gate, and read whether a
+   refusal comes before or after the launch before counting on it (case
+   `fake-root-test-launched-ungated-browser`).
 
 ## Side effects: never while testing
 
@@ -88,6 +93,12 @@ outside the profile, ask him for an `icacls` grant on that one folder
   `over-retired-public-sync`).
 - **Memory and case files** are archived to the scratchpad before they are
   deleted or retired, same as source.
+- **A tool that deletes proves its root first** (repo top, branch, remote)
+  and deletes only git-tracked paths. Never chain a destructive command
+  after a `cd` that can fail. `Framework\.claude\skills\bug-investigator` is
+  a junction into `~/.claude/skills`, which has no git: a delete there is
+  permanent (cases `variant-tool-deleted-real-cases`,
+  `sync-insertafter-duplicates-on-rename`).
 
 ## Commits
 

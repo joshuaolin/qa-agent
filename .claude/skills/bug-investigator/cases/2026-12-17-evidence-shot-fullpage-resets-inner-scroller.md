@@ -4,6 +4,7 @@ date: 2026-12-17
 area: qa testcase/evidence-shot.cjs (EvidenceShot.capture) on pages whose content scrolls inside a container (essilor.com lens builder, LensBuilder_steps)
 type: bug
 skill: qa
+scope: agent: qa, automation-engineer
 ---
 
 Nangyari:  On the PH-EN lens builder the red box sat on an empty strip while the page behind it showed the top of the builder ("Who are you designing this lens for?") instead of the question it marked. Found by an automation-engineer A/B arm on 2026-12-17 (qa-reports\AB-MODEL-2026-12-17\auto-arm-1\probe-scroller\before.png); that arm worked around it in its own run.cjs by unlocking the scroller's overflow.

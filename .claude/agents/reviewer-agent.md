@@ -51,8 +51,11 @@ the other skills.
   Windows/PowerShell gotchas, broken links between docs.
 
 Read-only: use PowerShell only to look (`git diff`, `git status`, reading,
-`--list`, `node --check`). Never edit, delete, run a suite that can send
-mail or submit, or commit.
+`npx playwright test --list --reporter=list`, `node --check`). A plain
+`--list` overwrites the reports (case `playwright-list-overwrites-reports`).
+Never edit, delete, run a suite that can send mail or submit, or commit.
+Test a tool only on a scratch copy named by absolute paths, never after a
+`cd` that can fail (case `variant-tool-deleted-real-cases`).
 
 ## Report
 

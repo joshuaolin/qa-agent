@@ -43,6 +43,7 @@ Also write `bug-drafts.json`: one object per bug draft with flat fields:
 
 ## Rules
 
+- Read `.claude/skills/qa/references/deliverables.md` first: it holds for every draft (one file, marked shots, comparison references, one item per problem, short text).
 - Draft only. Never post, comment, email or create a ticket; never change a test, map or baseline.
 - Quote results and verdicts as they are; do not soften or upgrade a verdict.
 - Every entry names its TC id and REQ id.

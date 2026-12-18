@@ -44,7 +44,9 @@ it, is the directive `directive-review-live-and-shared-only`.
    - A finding you agree with → fix it, then re-run reviewer-agent on the fix.
    - A finding you disagree with → keep it, and say why in one line.
      Josh decides.
-   - Max 2 rounds. Still ✗ after that → hand it to Josh as is.
+   - Max 2 full rounds. A high fixed in the last round gets one short
+     re-check of only that fix before the hand-over; anything still ✗ after
+     that goes to Josh as is, named in the hand-over.
 3. **Show Josh the verdict** in the handover, short:
    `reviewer-agent: ✗ 2 found → 2 fixed, re-check ✅` or `reviewer-agent: ✅ PASS`.
    List any finding you left open.

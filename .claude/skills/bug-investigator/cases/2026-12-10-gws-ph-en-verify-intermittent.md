@@ -2,8 +2,9 @@
 case: gws-ph-en-verify-intermittent
 date: 2026-12-10
 area: qa / GWS lens builder suite, PH-EN and PH-EN-PROD (new site)
-type: flaky
+type: bug
 skill: qa
+scope: project: GWS
 ---
 
 Nangyari:  PH-EN was added to resources/GWS/lens-builder.js and both baselines were recorded clean (12:01 preview and 12:07 PROD, 81/81 each). The verify run at 12:31 then failed: PH-EN-PROD had 15 issues and PH-EN had 1. On PROD, F075 and F076 (light intelligent, "their eyes") showed product cards with no logo, subtitle or benefits label, and F079's Stellest logo did not load. On preview, the landing flow timed out waiting for the hero "Start" on both of its attempts (ph-en.json landing `attempts: 2`), and F002, F004, F041, F049 and F064 needed a second attempt. Their ERROR shots are blank white pages (5851 bytes), the same as F012, F060 and F061 in the 12:01 record run. Evidence: reports\GWS\runs\2026-12-10_123124\*.json; qa-reports\TC-GWSPHEN\suite-2026-12-10\verify-run.log.

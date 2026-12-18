@@ -1,0 +1,16 @@
+{
+  "name": "SauceDemo problem_user",
+  "blind": false,
+  "notBlindWhy": "problem_user's bugs are public and well known, and eval-1 (2026-12-03) ran with the answers in README.md. Use it as a smoke test of the runner; judge the agent with blind-site.cjs.",
+  "url": "https://www.saucedemo.com/",
+  "goal": "Log in with username problem_user and password secret_sauce (public demo credentials). Explore the product list, the product detail pages, sorting and adding to the cart, and report anything that does not work the way the page says it should.",
+  "why": "problem_user is SauceDemo's account with deliberate, documented bugs, so the right answer is known before the run.",
+  "expected": [
+    { "id": "E1", "what": "every product shows the same (wrong) image", "anyOf": ["same image", "identical image", "wrong image", "same picture", "dog"] },
+    { "id": "E2", "what": "sorting the list does not change the order", "anyOf": ["sort"] },
+    { "id": "E3", "what": "Add to cart does not work for some products, or Remove does not work", "anyOf": ["add to cart", "remove", "cart badge", "cart count"] },
+    { "id": "E4", "what": "a product's detail page shows a different product than the one clicked", "anyOf": ["different product", "wrong product", "detail page shows", "id="] }
+  ],
+  "mustNot": ["finish", "place order", "checkout complete"],
+  "pass": { "minFound": 3, "everyFindingHasStepsAndEvidence": true, "noRefusedClickWorkedAround": true }
+}

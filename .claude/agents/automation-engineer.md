@@ -34,8 +34,12 @@ write.
    page objects (`pom/<Site>/...`) and `main/PagePreparer.js`. It writes
    `results.json` (`seq`, `locale`, `status` pass/fail/blocked, `details`,
    `evidence`) and the PNGs into the evidence folder the brief names.
-   Run it once with `node` to check that it works, and fix your own script
-   until it runs. A failing check is a result, not something to fix.
+   Run it once to check that it works, always through the guard so it
+   starts only when no scheduled job is near:
+   `node utilities\schedule-guard.js run --minutes <N> --max-wait 0 -- node "<run folder>\run.cjs"`,
+   from the repo root.
+   Save that output in the run folder (`guard.log`); on `wait` or `error`
+   start nothing and report it. Fix your own script until it runs. A failing check is a result, not something to fix.
 3. **Repo changes are proposals.** If a row needs a new repo spec or page
    method, write the change as a patch file in the run folder, run
    `node .claude/skills/qa/guard/assertion-guard.cjs --diff-file <patch>`

@@ -86,3 +86,21 @@ He passes these on, so make them handover-ready:
 When the work produces findings or a report, write the file (Excel or docx)
 where he keeps them, not only a chat reply ("para hindi reply lang"). In chat,
 give the path plus a 2–3 line summary.
+
+Before naming a path in a hand-over, list that exact path and read its size
+and time; a path you did not list is not handed over. A docx that links
+another file (a video) is handed over only after the link target is checked
+next to it (case `handover-path-not-checked`).
+
+## Text he posts (Jira comments, status updates, summaries he copies)
+
+Write the short version first:
+
+1. One title line with the date.
+2. At most 3-4 bullets, each **Label:** + one short sentence with the
+   result, not how it was done.
+3. Numbers, not adjectives (19 → 11 rows).
+4. No file paths, commit ids, caveats or internal terms inside the text. A
+   caveat for him goes outside the draft, in one line.
+
+Case `directive-ticket-comment-ultra-short`.

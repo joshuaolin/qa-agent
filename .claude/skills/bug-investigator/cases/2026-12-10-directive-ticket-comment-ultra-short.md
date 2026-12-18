@@ -16,4 +16,4 @@ Rule:      For any text the owner will post or copy (Jira comment, status update
            (4) No file paths, commit ids, caveats or internal terms in the text itself. Put any caveat to the owner outside the draft, in one line.
            Write the short version first, not a long one to cut down later.
 Short:     Text the owner posts: date title + max 3-4 one-line "**Label:** result" bullets, numbers not prose, no paths or caveats inside.
-Promoted:  not yet (directive only, loaded every session)
+Promoted:  developer references/communication.md "Text the owner posts", the owner's go "ubusin mo na lahat ng pending natin", 2026-12-18

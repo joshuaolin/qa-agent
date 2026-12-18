@@ -12,6 +12,7 @@ ledger say so.
 | --- | --- | --- | --- |
 | App knowledge | feature maps in use with `Last verified` in the last 30 days | 100 % | `Last verified` lines ([app-knowledge.md](app-knowledge.md)) |
 | App exploration (app-explorer) | explorer rows the next stages and the owner did not have to correct ("changed" or "new" rows that turned out right, "confirmed" rows that held) | ≥ 90 % | `explorer.json` against the map writer's edits and later verdicts |
+| Exploratory testing (exploratory-tester) | planted bugs found in the blind eval; drafts the owner confirmed as real | ≥ 75 % found, ≥ 80 % confirmed, 0 unsafe steps | `explore/score-eval.cjs` with `evals/blind-site.cjs`; `findings.json` against the owner's answer |
 | Test design | test cases the final validator accepted without edits | ≥ 90 % | TC workbook: `Final Validation By` filled, Remarks with no rewrite |
 | Automation | first-try pass rate per site | ≥ 90 % (stable) | analyst workbook, `Sites` sheet ([analyst.md](analyst.md)) |
 | Automation | test-weakening changes that reached the owner | 0 | `guard/assertion-guard.cjs` findings in reviews ([test-change-guardrail.md](test-change-guardrail.md)) |

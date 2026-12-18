@@ -98,7 +98,7 @@ From the recorded runs:
 | 2026-12-17 round (5 agents) | 2.53M |
 | 2026-12-18 round (failure-analyst, ar-agent) | 0.62M (arms 420.5k, judges 195.6k) |
 
-Figures from the maintainer's rounds; their `results.md` files are not in this repo, and the rounds include agents not mirrored here (exploratory-tester, ar-agent).
+Figures from the maintainer's rounds; their `results.md` files are not in this repo, and the rounds include agents not mirrored here (ar-agent).
 
 Price per million tokens on the models page (2026-12-18), input / output:
 

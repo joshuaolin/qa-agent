@@ -32,7 +32,7 @@ into a clause of the first one, or it is never counted or promoted.
 case: <short-slug>
 date: YYYY-MM-DD
 area: <repo / site / suite / file / "communication">
-type: bug | mistake | correction | directive
+type: bug | mistake | correction | directive | retired-directive (a flaky run or an outage is a bug)
 skill: <the skill whose work it was: developer | qa | bug-investigator | reviewer-agent | failure-analyst | ar-agent> (older cases say qa-agent: the same skill)
 scope: project: <project> | agent: <agent or skill> | both, e.g. "project: SG UAT; agent: app-explorer"
 ---

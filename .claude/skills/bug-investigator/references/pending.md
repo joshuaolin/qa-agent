@@ -9,7 +9,7 @@ remembers them. This pulls them into one list.
 
 | Source | How to find them |
 | --- | --- |
-| Cases whose rule is not promoted yet | Grep `cases/` for `^Promoted:\s*(pending\|.*pending go\|.*waiting)` and read each file's `Promoted:` line |
+| Cases whose rule is not promoted yet | Grep `cases/` for `^Promoted:\s*(not yet\|pending\|.*pending go\|.*waiting\|.*waits for)` and read each file's `Promoted:` line |
 | Questions you asked in this session that he hasn't answered | Read back through your own replies: every "Go?", "Gusto mo bang…?", "pending pa" |
 | Things he parked ("hold muna", "later", "parked") | Memory files, which say "Parked …" with a date |
 | Work that is half done | The session, plus `git status` in the repos you touched |

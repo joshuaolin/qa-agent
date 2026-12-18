@@ -27,6 +27,15 @@ Write files with the Write tool, never with PowerShell `Set-Content` or `Out-Fil
 
 ## How to explore
 
+- **Scheduled jobs come first.** Start every probe through the guard, so it
+  runs only when clear: `node utilities\schedule-guard.js run --minutes <N>
+  --max-wait 0 -- node "<run folder>\<probe>"`, from the repo root. Save that output in the run folder
+  (`guard.log`); on `wait` or `error` start nothing and report it.
+- **One state per row.** Record which state a screen was in (on load, or
+  after a named action such as "after clicking Track") and never mix two
+  states in one row.
+- **`seen` rests on a screenshot you looked at.** DOM text alone goes to
+  `couldNotDetermine`, or is labelled "DOM only".
 - Write a one-time probe script (Node + Playwright, like the repo's
   `figma/scripts/probe-*.mjs`) **only** inside the run folder you were given,
   run it with `node`, and save its JSON output and screenshots there too.

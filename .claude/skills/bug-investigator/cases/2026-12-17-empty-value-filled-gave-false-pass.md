@@ -11,4 +11,4 @@ Nangyari:  First live run of tests/SGUAT/login.spec.js: TC-SGUAT-64 (empty User 
 Dahilan:   The login helper was copied from the SauceDemo shape, which fills both boxes for every scenario. On SauceDemo an empty fill changes nothing; on a Vuetify form a focus and blur triggers the field rule.
 Ayos:      attemptLogin fills a box only when the scenario gives it a value. Rerun (run2.log): TC-64 and TC-65 fail with "Expected: visible" on the message under the box, matching the probe. Caught before reporting, because the pass contradicted the probe.
 Rule:      In test data, an empty value means "leave the box untouched": the step skips setText and click on it. When a negative test passes, compare it with a probe or a manual try before trusting it; a pass that contradicts the probe is a test bug until proven otherwise.
-Promoted:  not yet (needs the owner's go: qa references/new-page-automation.md "Spec conventions")
+Promoted:  qa references/new-page-automation.md "Spec conventions", the owner's go "ubusin mo na lahat ng pending natin", 2026-12-18

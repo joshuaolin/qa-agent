@@ -4,6 +4,7 @@ date: 2026-12-17
 area: QA Office (localhost:4321) headless screenshots for the QA Agent team deck vs the 11:30 NOON order batch
 type: mistake
 skill: qa
+scope: agent: main session (any browser launch)
 ---
 
 Nangyari:  For the deck's moving QA Office slide I ran a headless Chromium that took 90 screenshots of localhost:4321 over 20 s, at about 11:31, while the NOON batch was running (the office card read "Batch running · 10/12 done"). The batch was not hurt: all PASS, finished 11:36:46 exit 0 (scheduler-batch-noon-20261217.log). Earlier the same day I also took QA Office screenshots without checking the schedule first.
