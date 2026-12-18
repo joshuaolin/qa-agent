@@ -39,7 +39,12 @@ never adopted without an A/B.
 
 1. **Pick the arms and the brief.** One agent, two models, the same brief
    word for word. Use a real job the agent has done, with a known right
-   answer (ground truth) when one exists.
+   answer (ground truth) when one exists. Skip an arm that cannot save:
+   a model whose price per token, times the tokens it is likely to use,
+   is not below the current model's cannot lower the cost even at equal
+   quality (2026-12-18: Fable at twice the Opus price used only 5 to 19%
+   fewer tokens). A reused arm counts only when the agent file and the
+   references it names have not changed since it ran.
 2. **Make a blind input folder** under
    `qa-reports\AB-MODEL-<date>\<agent>-input\`. Copy only what the agent is
    meant to see. Leave out the answer key (review notes, verdicts, the

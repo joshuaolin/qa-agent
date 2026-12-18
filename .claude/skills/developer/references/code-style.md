@@ -97,6 +97,11 @@ A gate is any script whose exit code decides whether something else runs
   site, and "not checked" when the check itself could not run.
 - **Test every flag in the exact form the owner types it.** `npm run x
   --force` without `--` is eaten by npm into `npm_config_force`; read both.
+- **A CLI that writes files takes only the flags it lists.** A path flag
+  with no value is an error, never the default; any other `-` arg
+  (`--config=x`, a typo) is a usage error, never skipped. Test a writing
+  command on a copy named by an explicit path. Case
+  `cli-flag-without-value-wrote-live-config`.
 - **State counts from the script's own output**, never from memory.
 - Before writing a gate or a CLI, search the casebook for its flags, its
   network handling and its waits.

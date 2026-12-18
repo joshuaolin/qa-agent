@@ -87,3 +87,8 @@ subagent cannot ask him.
    folder is the unit another QA copies or removes. Shared code (actions,
    hooks, utilities) stays site-agnostic; the only shared edit is the
    one-line registration of the site's pages.
+15. **Fewer tokens, same quality.** Before spending tokens on a run, an A/B
+   arm, a judge or a review round, check that it can lower the cost or
+   protect quality; skip or stop what can do neither, and say so in one
+   line. A cheaper model counts only when price per token times tokens is
+   lower and a blind judge finds the same quality.

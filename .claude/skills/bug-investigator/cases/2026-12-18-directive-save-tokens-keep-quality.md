@@ -12,4 +12,4 @@ Dahilan:   I treated "A/B Fable on the agents" as a full sweep and did not check
 Ayos:      Stopped the automation-engineer Fable arm before it ran a browser and dropped the app-explorer arm (app-explorer is on Sonnet, a quarter of the Fable price). The arms already done were judged and written up.
 Rule:      The standing goal is fewer tokens at the same quality. Before spending tokens on a run, an A/B arm, a judge or a review round, check it can lower the cost or protect quality; skip or stop what can do neither, and say so in one line. A model change counts as a saving only when its price per token times its tokens is lower and a blind judge finds the quality the same.
 Short:     Goal: fewer tokens, same quality. Skip or stop any run, arm or review that can neither lower cost nor protect quality; a model only counts as cheaper on price x tokens, with equal blind-judged quality.
-Promoted:  not yet (draft for developer SKILL.md "The rules, short" and qa references/model-ab.md step 1; waits for the owner's go)
+Promoted:  developer SKILL.md "The rules, short" rule 15 and qa references/model-ab.md step 1, the owner's go "sige go sa top 3", 2026-12-18
