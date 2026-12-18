@@ -11,3 +11,5 @@ Dahilan:   `--list` runs no test, but Playwright still runs the config's reporte
 Ayos:      cross-browser.md and run-safely.md (the `--list` row and the "config still loads" row) say to list with `--list --reporter=list`, and why.
 Rule:      List tests with `npx playwright test --list --reporter=list`, never a plain `--list`: a plain one overwrites the last run's json and html reports.
 Promoted:  qa references/run-safely.md, after the owner's go (2026-12-03)
+
+Recurrence 2026-12-18: I ran a plain `--list` through a wrapper config in the scratchpad (SG UAT recording). Nothing in the repo was hit: the wrapper's relative reporter paths wrote into the scratchpad, and reports\playwright-report.json kept its 08:34 time (checked by reviewer-agent). That was luck, because the rule is already in run-safely.md. A wrapper config does not exempt a command from it.

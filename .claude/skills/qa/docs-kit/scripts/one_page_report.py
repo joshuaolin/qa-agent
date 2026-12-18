@@ -6,6 +6,9 @@ from pathlib import Path
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+DRAWING = ('xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+           'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+           'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"')
 
 LOOK = {
     "font": "Arial",
@@ -28,8 +31,11 @@ TILES = {
 
 
 class OnePageReport:
-    def __init__(self, config):
+    def __init__(self, config, base=Path(".")):
         self.config = config
+        self.base = Path(base)
+        self.media = {}
+        self.extra_rels = []
         self.look = {**LOOK, **config.get("look", {})}
 
     @staticmethod
@@ -143,20 +149,89 @@ class OnePageReport:
             body += self.row(cells)
         return self.table(widths, self.row(head, header=True) + body)
 
+    def relation(self, rel_type, target, external=False):
+        rid = f"rId{len(self.extra_rels) + 4}"
+        mode = ' TargetMode="External"' if external else ""
+        self.extra_rels.append(
+            f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/{rel_type}" '
+            f'Target="{self.esc(target)}"{mode}/>')
+        return rid
+
+    @staticmethod
+    def png_size(data):
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("images must be PNG files")
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+
+    def image(self, item):
+        path = self.base / item["path"]
+        data = path.read_bytes()
+        px_w, px_h = self.png_size(data)
+        name = f"image{len(self.media) + 1}.png"
+        self.media[f"word/media/{name}"] = data
+        rid = self.relation("image", f"media/{name}")
+        width_in = min(item.get("width_in", 6.5), 6.5)
+        cx = int(width_in * 914400)
+        cy = int(cx * px_h / px_w)
+        n = len(self.media)
+        caption = item.get("caption", "")
+        drawing = (
+            f'<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
+            f'<wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{n}" name="Picture {n}" descr="{self.esc(caption)}"/>'
+            f'<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+            f'<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+            f'<pic:pic><pic:nvPicPr><pic:cNvPr id="{n}" name="{name}"/><pic:cNvPicPr/></pic:nvPicPr>'
+            f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+            f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+            f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:ln w="6350"><a:solidFill><a:srgbClr val="{self.look["line"]}"/></a:solidFill></a:ln></pic:spPr>'
+            f'</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>')
+        keep = "<w:keepNext/>" if caption else ""
+        out = self.para(drawing, before=60, extra=keep)
+        if caption:
+            out += self.para(self.run(caption, size=18, color=self.look["muted"]), before=40, after=120)
+        return out
+
+    def images(self, items):
+        return "".join(self.image(item) for item in items)
+
+    def links(self, items):
+        out = ""
+        for item in items:
+            text, target, note = item[0], item[1], item[2] if len(item) > 2 else ""
+            rid = self.relation("hyperlink", target, external=True)
+            font = self.look["font"]
+            link = (f'<w:hyperlink r:id="{rid}" w:history="1"><w:r><w:rPr><w:rFonts w:ascii="{font}" w:hAnsi="{font}" w:cs="{font}"/>'
+                    f'<w:b/><w:bCs/><w:color w:val="0563C1"/><w:u w:val="single"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>'
+                    f'<w:t xml:space="preserve">{self.esc(text)}</w:t></w:r></w:hyperlink>')
+            if note:
+                link += self.run("  " + note, color=self.look["muted"], size=19)
+            out += self.para(link, after=80)
+        return out
+
+    def paragraphs(self, items):
+        return "".join(self.para(self.run(text), after=100) for text in items)
+
     def section(self, section):
         render = {
             "key_values": lambda s: self.key_values(s["items"]),
             "tiles": lambda s: self.tiles(s["items"]),
             "notes": lambda s: self.notes(s["items"]),
             "table": self.grid,
+            "images": lambda s: self.images(s["items"]),
+            "links": lambda s: self.links(s["items"]),
+            "paragraphs": lambda s: self.paragraphs(s["items"]),
+            "page_break": lambda s: '<w:p><w:r><w:br w:type="page"/></w:r></w:p>',
         }
         kind = section["kind"]
         if kind not in render:
-            raise ValueError(f"unknown section kind '{kind}' (key_values, tiles, notes, table)")
-        return self.heading(section["heading"]) + render[kind](section)
+            raise ValueError(f"unknown section kind '{kind}' ({', '.join(render)})")
+        heading = self.heading(section["heading"]) if section.get("heading") else ""
+        return heading + render[kind](section)
 
     def document(self):
         self.note_lists = 0
+        self.media = {}
+        self.extra_rels = []
         accent = self.look["accent"]
         parts = [
             self.para(self.run(self.config["title"], bold=True, size=36, color=accent), style="Title"),
@@ -164,11 +239,12 @@ class OnePageReport:
                       extra=f'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="6" w:color="{accent}"/></w:pBdr>'),
         ]
         parts += [self.section(s) for s in self.config["sections"]]
+        drawing = " " + DRAWING if self.media else ""
         sect = ('<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
                 '<w:pgMar w:top="1300" w:right="1440" w:bottom="1300" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>'
                 '</w:sectPr>')
         return (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-                f'<w:document {W} {R}><w:body>{"".join(parts)}{sect}</w:body></w:document>')
+                f'<w:document {W} {R}{drawing}><w:body>{"".join(parts)}{sect}</w:body></w:document>')
 
     def styles(self):
         font, accent, ink = self.look["font"], self.look["accent"], self.look["ink"]
@@ -206,11 +282,16 @@ class OnePageReport:
 </cp:coreProperties>'''
 
     def parts(self):
+        document = self.document()
+        types = CONTENT_TYPES
+        if self.media:
+            types = types.replace('<Default Extension="xml"', '<Default Extension="png" ContentType="image/png"/>\n<Default Extension="xml"')
+        rels = DOC_RELS.replace("</Relationships>", "".join(r + "\n" for r in self.extra_rels) + "</Relationships>")
         return {
-            "[Content_Types].xml": CONTENT_TYPES,
+            "[Content_Types].xml": types,
             "_rels/.rels": RELS,
-            "word/document.xml": self.document(),
-            "word/_rels/document.xml.rels": DOC_RELS,
+            "word/document.xml": document,
+            "word/_rels/document.xml.rels": rels,
             "word/styles.xml": self.styles(),
             "word/numbering.xml": self.numbering(),
             "word/settings.xml": SETTINGS,
@@ -223,11 +304,15 @@ class OnePageReport:
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for name, content in parts.items():
                 z.writestr(name, content.strip().encode("utf-8"))
+            for name, data in self.media.items():
+                z.writestr(name, data)
         with zipfile.ZipFile(out) as z:
             for name in z.namelist():
-                ET.fromstring(z.read(name))
+                if name not in self.media:
+                    ET.fromstring(z.read(name))
             doc = z.read("word/document.xml").decode("utf-8")
-        print("XML OK", len(parts), "parts; tables:", doc.count("<w:tbl>"), "; rows:", doc.count("<w:tr>"))
+        images = f"; images: {len(self.media)}" if self.media else ""
+        print("XML OK", len(parts), "parts; tables:", doc.count("<w:tbl>"), "; rows:", str(doc.count("<w:tr>")) + images)
 
 
 SETTINGS = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -268,4 +353,5 @@ APP = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit("usage: one_page_report.py <report.json> <out.docx>")
-    OnePageReport(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))).write(sys.argv[2])
+    source = Path(sys.argv[1])
+    OnePageReport(json.loads(source.read_text(encoding="utf-8-sig")), source.parent).write(sys.argv[2])

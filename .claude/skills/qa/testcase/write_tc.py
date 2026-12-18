@@ -80,6 +80,28 @@ class Itemized:
         return "\n".join(f"{n}. {i}" for n, i in enumerate(self.items(value), start=1))
 
 
+class StepList:
+    def __init__(self, tc_id):
+        self.tc_id = tc_id
+
+    def text(self, item, field, n):
+        if not isinstance(item, dict):
+            return str(item)
+        if not str(item.get("text", "")).strip():
+            raise SystemExit(f"{self.tc_id} {field} item {n} has no \"text\"; every step and expected item needs the sentence the tester reads")
+        return item["text"]
+
+    def steps(self, value):
+        if isinstance(value, list):
+            return "\n".join(f"{n}. {self.text(s, 'steps', n)}" for n, s in enumerate(value, start=1))
+        return value
+
+    def expected(self, value):
+        if not isinstance(value, list):
+            return value
+        return [f"{e['id']}: {self.text(e, 'expected', n)}" if isinstance(e, dict) and e.get("id") else self.text(e, "expected", n) for n, e in enumerate(value, start=1)]
+
+
 class TopLevel:
     OPEN, CLOSE = "([", ")]"
 
@@ -147,6 +169,8 @@ class WhatWasSeen:
 
 
 class Outcome:
+    UNRUN = ("Not Started", "Blocked", "Out of Scope")
+
     def __init__(self, results, review, order, unit):
         self.by_seq = {}
         for r in results:
@@ -193,6 +217,8 @@ class Outcome:
 
         lines = [(r["locale"], label(r), r["details"]) for r in rows]
         lines += [(l, "NOT RUN", b["details"]) for l in missing for b in blocked if b["locale"] == l]
+        if not lines and note.get("status") in self.UNRUN:
+            lines = [(", ".join(self.order), "NOT RUN", summary)]
         notes = Itemized(f"seq {seq}", "remark").items(note["remark"]) if note.get("remark") else []
         remark = "\n".join([f"qa-agent: {summary}"] + [Itemized.BULLET + n for n in notes])
         evidence = [("all", e) for e in note.get("evidence", [])] + [(r["locale"], e) for r in rows for e in r["evidence"]]
@@ -364,6 +390,8 @@ class EvidenceSheet:
 
     def write_gap(self, tc_id):
         note = self.no_shot.get(tc_id, {"text": self.NO_SHOT})
+        if isinstance(note, str):
+            note = {"text": note}
         gap = self.ws.cell(row=self.row, column=5, value=note["text"])
         gap.font = Font(name="Calibri", size=9, italic=True)
         gap.alignment = Alignment(vertical="top", wrap_text=True)
@@ -563,17 +591,18 @@ class TcWriter:
                 status, lines, remark, evidence = self.outcome.verdict(row["seq"])
                 sheet.add(tc_id, lines, evidence)
                 actual = summary.text(lines, tc_id)
+            unrun = pending or (status == "Not Started" and not self.outcome.rows(row["seq"]))
             self.copy_style(ws, STYLE_ROW, r)
             ran = datetime.date.fromisoformat(row["runDate"]) if row.get("runDate") else today
             run_dates.append(ran)
             data = Itemized(tc_id, "data").items(row["data"]) + self.config.get("dataCommon", [])
-            expected = Itemized(tc_id, "expected").bullets(row["expected"])
+            expected = Itemized(tc_id, "expected").bullets(StepList(tc_id).expected(row["expected"]))
             values = {
                 "A": row["requirement"], "B": row["complexity"], "C": row["priority"],
                 "D": tc_id, "E": precondition,
-                "F": row["name"], "G": Itemized(tc_id, "data").bullets([d.replace("{locales}", self.config["locales"]) for d in data]), "H": row["steps"],
+                "F": row["name"], "G": Itemized(tc_id, "data").bullets([d.replace("{locales}", self.config["locales"]) for d in data]), "H": StepList(tc_id).steps(row["steps"]),
                 "I": expected, "J": status, "K": actual, "L": self.AUTHOR,
-                "M": remark, "O": None if pending else ran, "P": None if pending else ran, "Q": None if pending else self.AUTHOR,
+                "M": remark, "O": None if unrun else ran, "P": None if unrun else ran, "Q": None if unrun else self.AUTHOR,
             }
             for col, value in values.items():
                 ws[f"{col}{r}"] = value

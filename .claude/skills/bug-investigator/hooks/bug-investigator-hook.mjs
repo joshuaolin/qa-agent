@@ -16,6 +16,10 @@ class Casebook {
       .map((name) => this.read(name));
   }
 
+  static slug(name) {
+    return name.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
+  }
+
   directives() {
     return this.all().filter((c) => c.type === 'directive');
   }
@@ -80,11 +84,11 @@ class BugInvestigatorHook {
   }
 
   sessionContext() {
-    const format = (c) => `- ${c.name}: ${c.short || c.rule}`;
+    const format = (c) => `- ${Casebook.slug(c.name)}: ${c.short || c.rule}`;
     const directives = this.casebook.directives().map(format);
     const latest = this.casebook.latest(BugInvestigatorHook.LATEST_COUNT).map(format);
     const blocks = [];
-    if (directives.length) blocks.push("The owner's standing directives (always apply; a long rule is shown as its Short: line, so read the case file's Rule: before working in that area):", ...directives);
+    if (directives.length) blocks.push("The owner's standing directives (always apply; a long rule is shown as its Short: line, so read the case file's Rule: before working in that area; each name is the file cases/<date>-<name>.md):", ...directives);
     if (latest.length) blocks.push('bug-investigator casebook, latest rules (check before acting in the same area):', ...latest);
     return blocks.join('\n');
   }

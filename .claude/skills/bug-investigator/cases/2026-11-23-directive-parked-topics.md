@@ -9,4 +9,5 @@ Nangyari:  Claude proposed a private GitHub backup (skills + Playwright Framewor
 Dahilan:   Directive. Re-listing a topic the owner parked adds noise to every hand-over.
 Ayos:      Parked until the owner raises them personally: (1) private GitHub backup of ~/.claude/skills and Playwright Framework; (2) moving login health to GitHub Actions (the owner's reason: "ma block lang ako nyan").
 Rule:      When the owner parks a topic, drop it from the pending list and don't propose it again until the owner brings it up.
+Short:     A parked topic leaves the pending list and stays out until the owner brings it up.
 Promoted:  not promoted: this case is the directive (the hook injects it every session).

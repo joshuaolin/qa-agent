@@ -73,6 +73,15 @@ of the example; never restyle by hand.
   - `table`: dark blue header, white bold text, zebra rows. `widths` lists
     every column but the last (it takes the rest); `bold_column` is the
     0-based column in bold (the duration).
+  - `images`: `items` of `{path, width_in, caption}`. PNG only; `path` is
+    relative to the JSON's folder; `width_in` is capped at 6.5" (the text
+    width); the caption is optional (gray, under the picture).
+  - `links`: `items` of `[text, target, note]`; the target can be a file
+    next to the docx (a video that cannot go inside), so name both full
+    paths in the hand-over.
+  - `paragraphs`: `items` of plain sentences, for one line under a heading.
+  - `page_break`: starts a new page (no heading).
+  - `heading` is optional on every kind.
 - When the owner has edited the report themselves, keep their content and order. Tidy
   wording only where it repeats or reads wrong, and list each change in the
   hand-over.

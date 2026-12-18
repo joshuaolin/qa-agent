@@ -10,4 +10,5 @@ Nangyari:  Once Claude could read Jira (qa-agent references/jira-api.md), the ow
 Dahilan:   Directive, no mistake behind it. It replaces directive-testcase-continuous-execute for AAV board tickets: write now, execute later, by Jira status.
 Ayos:      2026-12-01: written into qa-agent references/testcase-doc.md "AAV board tickets (by Jira status)"; the board is read through jira-api.md's `project = AAV` JQL.
 Rule:      AAV board tickets: In Progress → write TCs only (no run) into the deliverables folder/AAV-<board id from the URL>\<KEY>\; UAT Ready → execute them; only tickets testable on the front end, live/preview site or dev tools (skip backend/CMS-only, Epics); keep a per-ticket ledger and check it first so a ticket that comes back is re-executed, not rewritten; never comment or write in Jira.
+Short:     AAV board: In Progress = write TCs only, UAT Ready = execute; front-end-testable tickets only; check the per-ticket ledger first; never write in Jira.
 Promoted:  qa-agent references/testcase-doc.md "AAV board tickets (by Jira status)" (the owner's go 2026-12-01: "proceed all")
